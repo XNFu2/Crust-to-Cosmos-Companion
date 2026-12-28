@@ -6,9 +6,9 @@
 
 ## 当前构建
 
-0.5.0 候选包含 0.4.1 的观察进度修复，新增 `crust_to_cosmos:ig_associated_vein` 和关闭原版巨型铁铜矿脉的混入。安装此候选即会关闭这条生成路径。需搭配 Immersive Geology `0.9.1-b5526` 与同批补矿数据。升级前备份世界，在副本中成套验证。旧区块不会重生矿石。观察任务的改动只影响 CTC 的客户端显示和重发，不结算任务。
+0.5.0 包含 0.4.1 的观察进度修复，新增 `crust_to_cosmos:ig_associated_vein` 和关闭原版巨型铁铜矿脉的混入。安装此版本即会关闭这条生成路径。需搭配 Immersive Geology `0.9.1-b5526` 与同批补矿数据。升级前备份世界，在副本中成套验证。旧区块不会重生矿石。观察任务的改动只影响 CTC 的客户端显示和重发，不结算任务。
 
-在整合包仓库根目录运行 `python -B tools/ig_veins.py --stage` 和 `python -B tools/ig_excavator.py --stage`，将 `outputs/0.5.0/overlay/minecraft/` 中的 17 份配置和脚本与 0.5.0 同步用于测试副本。不要把这批数据混入 0.4.x 实例。候选已通过构建和离线检查，实际落矿仍待验证。当前整合包主线依赖 [0.4.0 源码](https://github.com/XNFu2/Crust-to-Cosmos-Companion/tree/7851332c3cdcc74ded328db3073000f34e90e4d4)。
+[整合包主线](https://github.com/XNFu2/Crust-to-Cosmos) 已包含对应的 16 份矿脉 JSON 和挖掘机脚本。将这些数据与配套 0.5.0 一起使用，勿与 0.4.x 混装。主世界新区块已观测到补充矿和 IG 原生矿，其他维度和长期资源平衡仍待游玩确认。
 
 ## 深空施工
 
