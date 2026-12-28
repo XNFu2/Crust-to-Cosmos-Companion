@@ -1,0 +1,6 @@
+Integrated Ore Processing Plant
+15×8×9 • Ore to metal
+<&multiblock>
+Hammer the central Heavy Engineering Block below the mill. With the wet circuit on your left and the twin flues on your right, connect power to the tops of the three low cabinets at the rear.
+The rear inlet by the baths accepts ore. The one by the furnace accepts additives. Connect fluids to the six sockets on the left, each below its own sight glass.
+From front to back the right outlets provide the main product, byproduct liquid, waste gas and solid byproducts. Use the menu to lock a route, fit a casting mold or configure export and disposal.

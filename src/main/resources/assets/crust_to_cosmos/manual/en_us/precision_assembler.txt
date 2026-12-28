@@ -1,0 +1,5 @@
+Precision Blueprint Assembly Line
+5×3×4 • Assembly bench
+<&multiblock>
+Use the Engineer's Hammer on the central Heavy Engineering Block at the front of the bench. Insert items on the left and collect products on the right. Supply fluid to the lower left pipe socket and power to the contact on the upper right of the hood.
+Install up to eight Engineer's Blueprints. Leave selection automatic or lock a recipe. The gauge beside the inspection window shows the fluid level.

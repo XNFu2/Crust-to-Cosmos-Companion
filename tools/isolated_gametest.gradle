@@ -1,0 +1,49 @@
+// Run with JDK 21 from the companion repo:
+// .\gradlew.bat runGameTestServer --offline --no-configuration-cache -I tools/isolated_gametest.gradle
+// Add "-Pctc.advancedOnly=true" to omit all legacy fixture mods.
+// Each invocation writes its own disposable world and logs below build/gametests/.
+// Only CTC GameTests and the dependencies required by its legacy fixtures should load.
+import java.nio.file.Files
+
+afterProject { project ->
+    if (project != project.rootProject || !project.plugins.hasPlugin("net.neoforged.moddev")) return
+    if (!gradle.startParameter.offline || gradle.startParameter.taskNames != ["runGameTestServer"]) {
+        throw new GradleException("Use this init script only with runGameTestServer --offline.")
+    }
+    def parent = new File(project.projectDir, "build/gametests")
+    if (parent.canonicalFile != parent.absoluteFile) throw new GradleException("Unexpected test directory: $parent")
+    def sandbox = new File(parent, UUID.randomUUID().toString())
+    def runtime = project.configurations.localRuntime
+    def fixtures = runtime.dependencies.collectMany { dependency ->
+        dependency.files.files.findAll { f ->
+            f.name.startsWith("ImmersiveEngineering-") || f.name.startsWith("ImmersiveGeology-")
+        }
+    }
+    if (project.findProperty("ctc.advancedOnly") == "true") fixtures = []
+    runtime.dependencies.clear()
+    project.dependencies.add("localRuntime", project.files(fixtures))
+    project.neoForge.runs.named("gameTestServer").configure {
+        gameDirectory.set(sandbox)
+        systemProperty "neoforge.enabledGameTestNamespaces", "crust_to_cosmos"
+    }
+    project.tasks.named("runGameTestServer").configure {
+        workingDir = sandbox
+        doFirst {
+            if (workingDir.canonicalFile != sandbox.canonicalFile || sandbox.listFiles()?.length > 0) {
+                throw new GradleException("Refusing unexpected or non-empty GameTest directory: $workingDir")
+            }
+            Files.createDirectories(sandbox.toPath())
+            Files.createFile(sandbox.toPath().resolve("server.properties"))
+            logger.lifecycle("CTC isolated GameTest directory: $sandbox")
+            logger.lifecycle("CTC fixture dependencies: " + fixtures*.name)
+        }
+        doLast {
+            def latest = new File(sandbox, "logs/latest.log")
+            def log = latest.isFile() ? latest.getText("UTF-8") : ""
+            if (log.contains("/ERROR]")) throw new GradleException("GameTest logged errors: $latest")
+            if (!(log =~ /All [1-9][0-9]* required tests passed/)) {
+                throw new GradleException("No GameTest pass summary in $latest")
+            }
+        }
+    }
+}

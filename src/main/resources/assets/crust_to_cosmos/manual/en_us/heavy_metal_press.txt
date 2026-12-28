@@ -1,0 +1,7 @@
+Heavy Multi-Station Metal Press
+12×4×4 • Ten dies
+<&multiblock>
+Strike the Heavy Engineering Block under station 05 from the front. Connect power on top of the rear left cabinet. Products leave on the right.
+Match each rear chute to the number above a ram. Stock sent to 01 can only be used by die 01. Each column contains a dedicated feed, a reusable mold, its switch and a ghost filter.
+The left inlet supplies common stock. If two dies accept iron ingots, they take turns drawing from this stock. Feed the numbered chutes to control which product you get.
+By default the whole press can perform 16 operations per stroke. A station with a blocked output yields to stations that can still run.

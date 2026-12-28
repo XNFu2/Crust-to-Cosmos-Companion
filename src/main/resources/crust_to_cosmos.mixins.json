@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.xnfu.crust_to_cosmos.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.xnfu.crust_to_cosmos.mixin.CtcMixinPlugin",
+  "mixins": [
+    "XaeroMinimapConfigCommonMixin",
+    "IcDisassemblyLightMixin",
+    "IePotionHelperMixin"
+  ],
+  "client": [
+    "client.KubeJSImageGeneratorMixin",
+    "client.XaeroMapElementHandlerMixin",
+    "client.XaeroWorldMapSessionMixin",
+    "client.XaeroGuiMapMixin",
+    "client.XaeroSupportMinimapMixin",
+    "client.XaeroMinimapMixin",
+    "client.XaeroMinimapConfigClientMixin",
+    "client.XaeroMinimapOverlaysSettingsMixin",
+    "client.IeManualScreenMixin",
+    "client.IeClickableListMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

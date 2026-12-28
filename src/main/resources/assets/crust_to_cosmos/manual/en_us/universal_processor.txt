@@ -1,0 +1,5 @@
+Universal High-Pressure Processor
+5×5×3 • Process vessel
+<&multiblock>
+Hammer the Heavy Engineering Block above the front Redstone Engineering Block. Power enters through the motor on top. The two left sockets take fluids. The front right socket drains products. Feed items at the lower rear and collect them at the rear right.
+Select squeezing, fermentation, refining, bottling or mixing. Finish the current batch and empty every tank and slot before changing tools. The default limit is 32 operations per batch.

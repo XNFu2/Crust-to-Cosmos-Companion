@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,half=lower": { "model": "crust_to_cosmos:block/geological_radar_lower" },
+    "facing=east,half=lower": { "model": "crust_to_cosmos:block/geological_radar_lower", "y": 90 },
+    "facing=south,half=lower": { "model": "crust_to_cosmos:block/geological_radar_lower", "y": 180 },
+    "facing=west,half=lower": { "model": "crust_to_cosmos:block/geological_radar_lower", "y": 270 },
+    "facing=north,half=upper": { "model": "crust_to_cosmos:block/geological_radar_upper" },
+    "facing=east,half=upper": { "model": "crust_to_cosmos:block/geological_radar_upper", "y": 90 },
+    "facing=south,half=upper": { "model": "crust_to_cosmos:block/geological_radar_upper", "y": 180 },
+    "facing=west,half=upper": { "model": "crust_to_cosmos:block/geological_radar_upper", "y": 270 }
+  }
+}

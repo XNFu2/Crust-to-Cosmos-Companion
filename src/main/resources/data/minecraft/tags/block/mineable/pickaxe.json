@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "crust_to_cosmos:geological_radar",
+    "crust_to_cosmos:advanced_casing",
+    "crust_to_cosmos:field_winding",
+    "crust_to_cosmos:torch_insulator",
+    "crust_to_cosmos:containment_glass",
+    "crust_to_cosmos:core_frame",
+    "crust_to_cosmos:flux_port",
+    { "id": "crust_to_cosmos:electromagnetic_controller", "required": false },
+    { "id": "crust_to_cosmos:plasma_controller", "required": false },
+    { "id": "crust_to_cosmos:electromagnetic_separator", "required": false },
+    { "id": "crust_to_cosmos:plasma_refining_tower", "required": false },
+    { "id": "crust_to_cosmos:ore_processor", "required": false }
+  ]
+}

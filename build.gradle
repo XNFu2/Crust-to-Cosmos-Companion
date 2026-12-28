@@ -1,0 +1,185 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.zip.ZipFile
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+sourceSets.main.resources {
+    srcDir('src/generated/resources')
+
+    exclude("src/generated/**/.cache")
+}
+
+repositories {
+}
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+def localPaths = new Properties()
+def localConfig = file('ctc.local.properties')
+if (localConfig.isFile()) {
+    localConfig.withInputStream { localPaths.load(it) }
+}
+def instanceModsDir = file(
+        findProperty('ctc.instanceModsDir') ?: System.getenv('CTC_MODS_DIR')
+                ?: localPaths.getProperty('ctc.instanceModsDir', 'libs')
+)
+def xaeroWorldMapJar = new File(instanceModsDir, 'xaeroworldmap-neoforge-1.21.1-1.47.0.jar')
+def xaeroMinimapJar = new File(instanceModsDir, 'xaerominimap-neoforge-1.21.1-26.6.0.jar')
+def igJar = new File(instanceModsDir, 'ImmersiveGeology-0.9.1-b5526.jar')
+def ieJar = new File(instanceModsDir, 'ImmersiveEngineering-1.21.1-12.4.2-194.jar')
+def ipJar = new File(instanceModsDir, 'ImmersivePetroleum-1.21.1-4.5.0-39.jar')
+def jeiJar = new File(instanceModsDir, 'jei-1.21.1-neoforge-19.76.1.484.jar')
+def mezzConfigJar = new File(instanceModsDir, 'mezz_config-1.21.1-neoforge-0.7.6-standalone.jar')
+def mezzConfigGuiJar = new File(instanceModsDir, 'mezz_config_gui-1.21.1-neoforge-mc1.21.1-0.7.1.jar')
+def jeiMultiblocksJar = new File(instanceModsDir, 'jeimultiblocks-1.21.1-1.0.7.jar')
+def jadeJar = new File(instanceModsDir, 'Jade-1.21.1-NeoForge-15.11.0.jar')
+def ftbTeamsJar = new File(instanceModsDir, 'ftb-teams-neoforge-2101.1.12.jar')
+def ftbLibraryJar = new File(instanceModsDir, 'ftb-library-neoforge-2101.1.41.jar')
+
+def extractedLibsDir = layout.buildDirectory.dir('extracted-libs').get().asFile
+def extractedXaeroLibJar = new File(extractedLibsDir, 'xaerolib-neoforge-1.21.1-1.7.3.jar')
+
+if (xaeroWorldMapJar.exists() && (!extractedXaeroLibJar.exists() || extractedXaeroLibJar.lastModified() < xaeroWorldMapJar.lastModified())) {
+    extractedLibsDir.mkdirs()
+    new ZipFile(xaeroWorldMapJar).withCloseable { zip ->
+        def entry = zip.getEntry('META-INF/jarjar/xaerolib-neoforge-1.21.1-1.7.3.jar')
+        if (entry == null) {
+            throw new GradleException("Embedded xaerolib jar not found inside ${xaeroWorldMapJar}")
+        }
+        zip.getInputStream(entry).withCloseable { input ->
+            Files.copy(input, extractedXaeroLibJar.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    compileOnly files(
+            igJar,
+            ieJar,
+            ipJar,
+            jeiJar,
+            jadeJar,
+            xaeroWorldMapJar,
+            xaeroMinimapJar,
+            extractedXaeroLibJar,
+            ftbTeamsJar,
+            ftbLibraryJar
+    )
+    localRuntime files([
+            ieJar,
+            igJar,
+            ipJar,
+            jeiJar,
+            mezzConfigJar,
+            mezzConfigGuiJar,
+            jeiMultiblocksJar
+    ].findAll { it.exists() })
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

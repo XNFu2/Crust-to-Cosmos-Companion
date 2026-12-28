@@ -1,0 +1,69 @@
+modLoader="javafml" #mandatory
+loaderVersion="${loader_version_range}" #mandatory
+license="${mod_license}"
+
+[[mods]] #mandatory
+modId="${mod_id}" #mandatory
+version="${mod_version}" #mandatory
+displayName="${mod_name}" #mandatory
+authors="XNFu"
+description='''
+Core companion mod for Crust to Cosmos. Provides runtime worldgen dump tooling, KubeJS tag GIF rendering protection, and Xaero map integration for Immersive Geology ore veins.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="kubejs"
+    type="optional"
+    versionRange="[2101.7.2-build.381]"
+    ordering="NONE"
+    side="CLIENT"
+    reason="KubeJSImageGeneratorMixin targets KubeJS 2101.7.2-build.381"
+
+[[dependencies.${mod_id}]]
+    modId="xaeroworldmap"
+    type="optional"
+    versionRange="[1.47.0]"
+    ordering="NONE"
+    side="CLIENT"
+    reason="Xaero World Map vein overlay, chunk highlighter, and UI mixins target Xaero's World Map 1.47.0"
+
+[[dependencies.${mod_id}]]
+    modId="xaerominimap"
+    type="optional"
+    versionRange="[26.6.0]"
+    ordering="NONE"
+    side="CLIENT"
+    reason="Xaero Minimap vein renderer, native overlay settings, and chunk highlighter mixins target Xaero's Minimap 26.6.0"
+
+[[dependencies.${mod_id}]]
+    modId="immersiveengineering"
+    type="optional"
+    versionRange="[12.4.2-194]"
+    ordering="NONE"
+    side="BOTH"
+    reason="IE PotionHelper CME fix, ManualScreen scroll fix, and ClickableList scrollbar drag mixins target Immersive Engineering 12.4.2-194"
+
+[[dependencies.${mod_id}]]
+    modId="immersiveconvergence"
+    type="optional"
+    versionRange="[2.0.0-b125-release]"
+    ordering="NONE"
+    side="BOTH"
+    reason="Guard the optional vanilla sky light update during queued IE multiblock disassembly"
+
+[[mixins]]
+    config="crust_to_cosmos.mixins.json"

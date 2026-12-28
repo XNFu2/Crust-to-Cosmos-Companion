@@ -1,0 +1,6 @@
+Large Industrial HV Capacitor Bank
+7×3×3 • Three banks
+<&multiblock>
+Face the meters and hammer the central Heavy Engineering Block. The bank holds 100 GFE by default. Read the three charge indicators from left to right.
+There are three terminals on top and two each on the left, right and rear. Use the Engineer's Hammer on a terminal or its button in the menu to cycle between input, output and disabled.
+The control input is below the centre meter. A comparator at the lower rear reads the charge level.

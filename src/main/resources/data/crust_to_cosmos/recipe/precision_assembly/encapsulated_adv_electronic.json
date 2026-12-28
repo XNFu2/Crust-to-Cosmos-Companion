@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "immersiveengineering" }],
+  "type": "crust_to_cosmos:precision_assembly",
+  "blueprint": "components",
+  "inputs": [
+    {
+      "basePredicate": {
+        "item": "immersiveengineering:component_electronic"
+      },
+      "count": 1
+    },
+    {
+      "basePredicate": {
+        "tag": "c:wires/aluminum"
+      },
+      "count": 2
+    }
+  ],
+  "fluid_input": {
+    "amount": 250,
+    "fluid": "immersiveengineering:phenolic_resin"
+  },
+  "outputs": [
+    {
+      "id": "immersiveengineering:component_electronic_adv",
+      "count": 1
+    }
+  ],
+  "energy": 16000,
+  "time": 100
+}

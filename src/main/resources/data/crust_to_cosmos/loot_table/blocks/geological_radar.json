@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "crust_to_cosmos:geological_radar",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "crust_to_cosmos:radar_energy"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "crust_to_cosmos:geological_radar"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

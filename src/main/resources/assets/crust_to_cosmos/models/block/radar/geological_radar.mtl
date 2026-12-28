@@ -1,0 +1,27 @@
+# Authentic Immersive Engineering textures for crust_to_cosmos:geological_radar
+newmtl base
+map_Kd immersiveengineering:block/multiblocks/multiblock_base
+
+newmtl coil_s
+map_Kd immersiveengineering:block/metal_decoration/coil_hv_side
+
+newmtl coil_t
+map_Kd immersiveengineering:block/metal_decoration/coil_hv_top
+
+newmtl comp
+map_Kd immersiveengineering:block/multiblocks/multiblock_components
+
+newmtl copper
+map_Kd immersiveengineering:block/metal/sheetmetal_copper
+
+newmtl electrum
+map_Kd immersiveengineering:block/metal/sheetmetal_electrum
+
+newmtl radio
+map_Kd immersiveengineering:block/multiblocks/radio_tower
+
+newmtl ssteel
+map_Kd immersiveengineering:block/metal/storage_steel
+
+newmtl steel
+map_Kd immersiveengineering:block/metal/sheetmetal_steel

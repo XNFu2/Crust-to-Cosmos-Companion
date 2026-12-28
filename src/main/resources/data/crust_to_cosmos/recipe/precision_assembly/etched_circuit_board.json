@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "immersiveengineering" }],
+  "type": "crust_to_cosmos:precision_assembly",
+  "blueprint": "components",
+  "inputs": [
+    {
+      "basePredicate": {
+        "tag": "c:plates/plastic"
+      },
+      "count": 1
+    },
+    {
+      "basePredicate": {
+        "tag": "c:plates/copper"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_input": {
+    "amount": 250,
+    "fluid": "immersiveengineering:redstone_acid"
+  },
+  "outputs": [
+    {
+      "id": "immersiveengineering:circuit_board",
+      "count": 2
+    }
+  ],
+  "energy": 12000,
+  "time": 80
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "crust_to_cosmos:geological_radar",
+    { "id": "crust_to_cosmos:ore_processor", "required": false }
+  ]
+}
