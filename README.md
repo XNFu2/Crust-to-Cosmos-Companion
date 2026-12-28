@@ -6,9 +6,11 @@
 
 ## 当前构建
 
+0.5.1 移除了针对 Immersive Convergence b125 的拆解光照补丁。安装 IC 时需使用 2.0.0-b126-release 或更新版本，由 IC 自行处理 ScalableLux 下缺失的天空光照数据。升级包搭配 Immersive Technology 3.0.0-b1528-alpha 和新版任务书。保留 IC b125 的实例请继续使用配套 0.5.0。
+
 0.5.0 包含 0.4.1 的观察进度修复，新增 `crust_to_cosmos:ig_associated_vein` 和关闭原版巨型铁铜矿脉的混入。安装此版本即会关闭这条生成路径。需搭配 Immersive Geology `0.9.1-b5526` 与同批补矿数据。升级前备份世界，在副本中成套验证。旧区块不会重生矿石。观察任务的改动只影响 CTC 的客户端显示和重发，不结算任务。
 
-[整合包主线](https://github.com/XNFu2/Crust-to-Cosmos) 已包含对应的 16 份矿脉 JSON 和挖掘机脚本。将这些数据与配套 0.5.0 一起使用，勿与 0.4.x 混装。主世界新区块已观测到补充矿和 IG 原生矿，其他维度和长期资源平衡仍待游玩确认。
+[整合包主线](https://github.com/XNFu2/Crust-to-Cosmos) 已包含对应的 16 份矿脉 JSON 和挖掘机脚本。将这些数据与配套 0.5.x 一起使用，勿与 0.4.x 混装。主世界新区块已观测到补充矿和 IG 原生矿，其他维度和长期资源平衡仍待游玩确认。
 
 ## 深空施工
 
@@ -31,7 +33,7 @@
 gradle build "-Pctc.instanceModsDir=/path/to/minecraft/mods"
 ```
 
-首次构建需要联网下载 Gradle 插件及 NeoForge 依赖。仓库不包含第三方 Wrapper，可用 `gradle wrapper --gradle-version 9.2.1 --distribution-type bin` 在本地生成。产物位于 `build/libs/crust_to_cosmos-0.5.0.jar`。构建不会改动游戏实例。安装时先退出游戏，备份旧文件，只保留一份启用的配套模组。
+首次构建需要联网下载 Gradle 插件及 NeoForge 依赖。仓库不包含第三方 Wrapper，可用 `gradle wrapper --gradle-version 9.2.1 --distribution-type bin` 在本地生成。产物位于 `build/libs/crust_to_cosmos-0.5.1.jar`。构建不会改动游戏实例。安装时先退出游戏，备份旧文件，只保留一份启用的配套模组。
 
 ## 验证
 

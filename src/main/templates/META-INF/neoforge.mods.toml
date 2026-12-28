@@ -76,10 +76,10 @@ Core companion mod for Crust to Cosmos. Provides runtime worldgen dump tooling, 
 [[dependencies.${mod_id}]]
     modId="immersiveconvergence"
     type="optional"
-    versionRange="[2.0.0-b125-release]"
+    versionRange="[2.0.0-b126-release,)"
     ordering="NONE"
     side="BOTH"
-    reason="Guard the optional vanilla sky light update during queued IE multiblock disassembly"
+    reason="IC b126 handles missing sky light sources during multiblock disassembly with ScalableLux"
 
 [[mixins]]
     config="crust_to_cosmos.mixins.json"
