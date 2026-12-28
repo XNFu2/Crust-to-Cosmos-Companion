@@ -52,6 +52,7 @@ def jeiMultiblocksJar = new File(instanceModsDir, 'jeimultiblocks-1.21.1-1.0.7.j
 def jadeJar = new File(instanceModsDir, 'Jade-1.21.1-NeoForge-15.11.0.jar')
 def ftbTeamsJar = new File(instanceModsDir, 'ftb-teams-neoforge-2101.1.12.jar')
 def ftbLibraryJar = new File(instanceModsDir, 'ftb-library-neoforge-2101.1.41.jar')
+def ftbQuestsJar = new File(instanceModsDir, 'ftb-quests-neoforge-2101.1.42.jar')
 
 def extractedLibsDir = layout.buildDirectory.dir('extracted-libs').get().asFile
 def extractedXaeroLibJar = new File(extractedLibsDir, 'xaerolib-neoforge-1.21.1-1.7.3.jar')
@@ -117,7 +118,13 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+}
+
 dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     compileOnly files(
             igJar,
             ieJar,
@@ -128,6 +135,7 @@ dependencies {
             xaeroMinimapJar,
             extractedXaeroLibJar,
             ftbTeamsJar,
+            ftbQuestsJar,
             ftbLibraryJar
     )
     localRuntime files([

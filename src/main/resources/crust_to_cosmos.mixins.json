@@ -5,11 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.xnfu.crust_to_cosmos.mixin.CtcMixinPlugin",
   "mixins": [
+    "NoiseChunkMixin",
     "XaeroMinimapConfigCommonMixin",
     "IcDisassemblyLightMixin",
     "IePotionHelperMixin"
   ],
   "client": [
+    "client.FtbObservationClientMixin",
     "client.KubeJSImageGeneratorMixin",
     "client.XaeroMapElementHandlerMixin",
     "client.XaeroWorldMapSessionMixin",

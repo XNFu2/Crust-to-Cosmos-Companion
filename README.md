@@ -4,6 +4,12 @@
 
 这是 [Crust to Cosmos](https://github.com/XNFu2/Crust-to-Cosmos) 的配套模组，面向 Minecraft 1.21.1 和 NeoForge 21.1.268。它提供沉浸工程多方块、两座独立深空设备、工艺配方、勘探和整合支持。完整进度依赖整合包的配方与任务。
 
+## 当前构建
+
+0.5.0 候选包含 0.4.1 的观察进度修复，新增 `crust_to_cosmos:ig_associated_vein` 和关闭原版巨型铁铜矿脉的混入。安装此候选即会关闭这条生成路径。需搭配 Immersive Geology `0.9.1-b5526` 与同批补矿数据。升级前备份世界，在副本中成套验证。旧区块不会重生矿石。观察任务的改动只影响 CTC 的客户端显示和重发，不结算任务。
+
+在整合包仓库根目录运行 `python -B tools/ig_veins.py --stage` 和 `python -B tools/ig_excavator.py --stage`，将 `outputs/0.5.0/overlay/minecraft/` 中的 17 份配置和脚本与 0.5.0 同步用于测试副本。不要把这批数据混入 0.4.x 实例。候选已通过构建和离线检查，实际落矿仍待验证。当前整合包主线依赖 [0.4.0 源码](https://github.com/XNFu2/Crust-to-Cosmos-Companion/tree/7851332c3cdcc74ded328db3073000f34e90e4d4)。
+
 ## 深空施工
 
 0.4.0 的投影与装配工具支持电磁分离阵列和等离子精炼塔。
@@ -17,7 +23,7 @@
 
 ## 开发与构建
 
-使用 JDK 21 和 Gradle 9.2.1。准备与 [整合包清单](https://github.com/XNFu2/Crust-to-Cosmos/blob/main/MODS.md) 匹配的依赖。文件名由 [build.gradle](build.gradle) 中的 `compileOnly` 和 `localRuntime` 指定，含 Immersive Engineering、Immersive Geology、Immersive Petroleum、JEI、Jade、Xaero 地图与 FTB Library、FTB Teams。构建时会从 Xaero 世界地图中提取对应版本的嵌套依赖。
+使用 JDK 21 和 Gradle 9.2.1。准备与 [整合包清单](https://github.com/XNFu2/Crust-to-Cosmos/blob/main/MODS.md) 匹配的依赖。文件名由 [build.gradle](build.gradle) 中的 `compileOnly` 和 `localRuntime` 指定，含 Immersive Engineering、Immersive Geology、Immersive Petroleum、JEI、Jade、Xaero 地图与 FTB Library、FTB Teams、FTB Quests `2101.1.42`。构建时会从 Xaero 世界地图中提取对应版本的嵌套依赖。
 
 把依赖放入项目根目录的 `libs/`，或将 `CTC_MODS_DIR` 指向已安装依赖的目录。也可直接指定路径。
 
@@ -25,7 +31,7 @@
 gradle build "-Pctc.instanceModsDir=/path/to/minecraft/mods"
 ```
 
-首次构建需要联网下载 Gradle 插件及 NeoForge 依赖。仓库不包含第三方 Wrapper，可用 `gradle wrapper --gradle-version 9.2.1 --distribution-type bin` 在本地生成。产物位于 `build/libs/crust_to_cosmos-0.4.0.jar`。构建不会改动游戏实例。安装时先退出游戏，备份旧文件，只保留一份启用的配套模组。
+首次构建需要联网下载 Gradle 插件及 NeoForge 依赖。仓库不包含第三方 Wrapper，可用 `gradle wrapper --gradle-version 9.2.1 --distribution-type bin` 在本地生成。产物位于 `build/libs/crust_to_cosmos-0.5.0.jar`。构建不会改动游戏实例。安装时先退出游戏，备份旧文件，只保留一份启用的配套模组。
 
 ## 验证
 

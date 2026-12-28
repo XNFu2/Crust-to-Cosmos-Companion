@@ -214,6 +214,7 @@ public final class WorldgenDumpService {
                 for (Holder<PlacedFeature> placedHolder : stepHolderSet) {
                     String placedIdHint = analyzer.safePlacedFeatureId(placedHolder);
                     try {
+                        if (analyzer.isForeignAssociatedVein(placedHolder, dimId)) continue;
                         PlacedFeatureAnalysis analysis = analyzer.analyzePlacedFeature(placedHolder);
                         distinctPlacedFeatureIds.add(analysis.placedFeatureId());
 

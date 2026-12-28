@@ -29,6 +29,9 @@ public final class CtcMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(".FtbObservationClientMixin")) {
+            return isModLoaded("ftbquests");
+        }
         if (mixinClassName.endsWith(".KubeJSImageGeneratorMixin")) {
             return isModLoaded("kubejs");
         }

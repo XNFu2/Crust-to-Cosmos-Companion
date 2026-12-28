@@ -7,6 +7,7 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.xnfu.crust_to_cosmos.command.worldgen.WorldgenDumpModels.OreClassification;
 import com.xnfu.crust_to_cosmos.command.worldgen.WorldgenDumpModels.PlacedFeatureAnalysis;
+import com.xnfu.crust_to_cosmos.feature.worldgen.IgAssociatedVeinConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -185,6 +186,15 @@ final class BiomeFeatureAnalyzer {
         });
     }
 
+    // A biome may be reused in other dimensions. Check before consulting the shared placement cache.
+    boolean isForeignAssociatedVein(@Nullable Holder<PlacedFeature> placedHolder, ResourceLocation dimension) {
+        if (placedHolder == null || !placedHolder.isBound()) return false;
+        var configured = placedHolder.value().feature();
+        return configured != null && configured.isBound()
+                && configured.value().config() instanceof IgAssociatedVeinConfig vein
+                && !vein.dimension().equals(dimension);
+    }
+
     PlacedFeatureAnalysis analyzePlacedFeature(@Nullable Holder<PlacedFeature> placedHolder) {
         if (placedHolder == null || !placedHolder.isBound()) {
             String id = placedHolder != null
@@ -324,8 +334,18 @@ final class BiomeFeatureAnalyzer {
 
         FeatureConfiguration config = cf.config();
 
-        // Layer 1: Direct inspection of standard vanilla configurations
+        // Layer 1: Direct inspection of known configurations
         try {
+            if (config instanceof IgAssociatedVeinConfig vein) {
+                vein.forEachTarget((host, ore) -> {
+                    outBlocks.add(ore);
+                    String id = OreCandidateClassifier.blockIdString(ore);
+                    replaceTargetsByBlock.computeIfAbsent(id, k -> new TreeSet<>())
+                            .add(OreCandidateClassifier.blockIdString(host));
+                    veinSizesByBlock.computeIfAbsent(id, k -> new TreeSet<>()).add(vein.size());
+                });
+                return; // The generic JSON scanner would also report host blocks as outputs.
+            }
             if (config instanceof OreConfiguration oreCfg) {
                 for (OreConfiguration.TargetBlockState tbs : oreCfg.targetStates) {
                     addTargetBlockState(tbs, oreCfg.size, outBlocks, replaceTargetsByBlock, veinSizesByBlock);

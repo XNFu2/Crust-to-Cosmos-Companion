@@ -26,6 +26,14 @@ Core companion mod for Crust to Cosmos. Provides runtime worldgen dump tooling, 
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="ftbquests"
+    type="optional"
+    versionRange="[2101.1.42]"
+    ordering="NONE"
+    side="CLIENT"
+    reason="FtbObservationClientMixin targets FTB Quests 2101.1.42"
+
+[[dependencies.${mod_id}]]
     modId="kubejs"
     type="optional"
     versionRange="[2101.7.2-build.381]"
@@ -48,6 +56,14 @@ Core companion mod for Crust to Cosmos. Provides runtime worldgen dump tooling, 
     ordering="NONE"
     side="CLIENT"
     reason="Xaero Minimap vein renderer, native overlay settings, and chunk highlighter mixins target Xaero's Minimap 26.6.0"
+
+[[dependencies.${mod_id}]]
+    modId="immersivegeology"
+    type="optional"
+    versionRange="[0.9.1-b5526]"
+    ordering="NONE"
+    side="BOTH"
+    reason="Associated veins use the IG 0.9.1-b5526 noise and Vein APIs"
 
 [[dependencies.${mod_id}]]
     modId="immersiveengineering"

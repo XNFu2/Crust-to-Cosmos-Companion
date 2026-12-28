@@ -17,6 +17,7 @@ import com.xnfu.crust_to_cosmos.feature.ieext.common.IeExtRegistration;
 import com.xnfu.crust_to_cosmos.feature.oreprocessor.multiblock.OreProcessorRegistration;
 import com.xnfu.crust_to_cosmos.feature.radar.client.GeologicalRadarScreen;
 import com.xnfu.crust_to_cosmos.feature.veinmap.VeinDiscoveryEvents;
+import com.xnfu.crust_to_cosmos.feature.worldgen.IgAssociatedVeinFeature;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -45,6 +46,10 @@ public class CrustToCosmosCompanion {
 
         NeoForge.EVENT_BUS.addListener(CtcCommands::register);
         VeinDiscoveryEvents.register(NeoForge.EVENT_BUS);
+
+        if (ModList.get().isLoaded("immersivegeology")) {
+            IgAssociatedVeinFeature.register(modEventBus);
+        }
 
         if (ModList.get().isLoaded("immersiveengineering")) {
             IeRecipeSyncFix.register(NeoForge.EVENT_BUS);
