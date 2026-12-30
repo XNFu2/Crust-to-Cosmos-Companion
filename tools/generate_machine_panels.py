@@ -170,15 +170,15 @@ def console_slots(x, y, width, height):
 
 
 for index, (name, accent) in enumerate(zip(advanced, ("#65f8f1", "#ff9adb"))):
-    im = Image.new("RGBA", (256, 256))
+    im = Image.new("RGBA", (512, 256))
     pen = ImageDraw.Draw(im)
     # Stepped corners and a single highlight along the moulded upper edge.
     for inset, c in enumerate(("#232c35", "#88949d", "#f0f4f7", "#cdd3d9")):
         for k in range(5):
-            rect(inset + 4 - k, inset + k, WIDTH - 2 * (inset + 4 - k),
+            rect(inset + 4 - k, inset + k, 302 - 2 * (inset + 4 - k),
                  218 - 2 * (inset + k), c)
-    rect(8, 6, 214, 16, "#232c35")
-    rect(149, 7, 72, 14, "#38434c")
+    rect(8, 6, 286, 16, "#232c35")
+    rect(221, 7, 72, 14, "#38434c")
     logo = (("...####...", ".##....##.", ".#..##..#.", "#..####..#",
              "#..####..#", ".#..##..#.", ".##....##.", "...####..."),
             ("....##....", "..##..##..", "##..##..##", "..######..",
@@ -187,26 +187,26 @@ for index, (name, accent) in enumerate(zip(advanced, ("#65f8f1", "#ff9adb"))):
         for x, bit in enumerate(row):
             if bit == "#":
                 rect(11 + x, 10 + y, 1, 1, accent)
-    for x, trim in ((11, "#519ef1"), (131, "#ffaf59")):
-        console_slots(x, 27, 4, 4)
-        rect(x - 1, 24, 72, 2, trim)
-    rect(86, 25, 42, 74, "#38434c")
-    rect(88, 27, 12, 70, "#232c35")
-    rect(102, 27, 24, 70, "#232c35")
-    rect(207, 25, 14, 95, "#38434c")
-    rect(209, 27, 10, 91, "#232c35")
-    rect(9, 103, 194, 17, "#232c35")
-    rect(72, 106, 1, 11, "#71808b")
-    rect(145, 104, 57, 15, "#38434c")
-    rect(4, 124, 222, 4, "#88949d")
-    rect(4, 124, 222, 2, "#38434c")
-    for x in (11, 195):
+    for x, trim in ((11, "#519ef1"), (167, "#ffaf59")):
+        console_slots(x, 27, 6, 4)
+        rect(x - 1, 24, 108, 2, trim)
+    rect(122, 25, 42, 74, "#38434c")
+    rect(124, 27, 12, 70, "#232c35")
+    rect(138, 27, 24, 70, "#232c35")
+    rect(279, 25, 14, 95, "#38434c")
+    rect(281, 27, 10, 91, "#232c35")
+    rect(9, 103, 266, 17, "#232c35")
+    rect(94, 106, 1, 11, "#71808b")
+    rect(197, 104, 77, 15, "#38434c")
+    rect(4, 124, 294, 4, "#88949d")
+    rect(4, 124, 294, 2, "#38434c")
+    for x in (11, 267):
         rect(x, 124, 24, 2, accent)
-    rect(30, 132, 170, 81, "#88949d")
-    rect(31, 133, 168, 79, "#f0f4f7")
-    console_slots(35, 136, 9, 3)
-    console_slots(35, 194, 9, 1)
-    for x in (10, 207):
+    rect(66, 132, 170, 81, "#88949d")
+    rect(67, 133, 168, 79, "#f0f4f7")
+    console_slots(71, 136, 9, 3)
+    console_slots(71, 194, 9, 1)
+    for x in (28, 261):
         for y in range(139, 159, 5):
             rect(x, y, 13, 3, "#88949d")
             rect(x, y, 13, 2, "#38434c")

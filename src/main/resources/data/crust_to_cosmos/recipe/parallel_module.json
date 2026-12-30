@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "item": "minecraft:gold_ingot"
+    },
+    "X": {
+      "item": "minecraft:comparator"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "crust_to_cosmos:advanced_casing"
+    }
+  },
+  "pattern": [
+    "MXM",
+    "RBR",
+    " X "
+  ],
+  "result": {
+    "count": 1,
+    "id": "crust_to_cosmos:parallel_module"
+  }
+}

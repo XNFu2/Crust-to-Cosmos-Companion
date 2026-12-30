@@ -81,6 +81,19 @@ final class AdvancedBatch {
     }
 
     private static int available(ItemStackHandler inv, List<SizedIngredient> inputs, int limit) {
+        // One ingredient cannot compete with another for a slot. Count it once, including
+        // split stacks. Keep the original ordered reservation simulation for overlapping inputs.
+        if (inputs.size() == 1) {
+            var input = inputs.getFirst();
+            long total = 0;
+            for (int i = 0; i < BANK; i++) {
+                var stack = inv.getStackInSlot(i);
+                if (stack.isEmpty() || !input.ingredient().test(stack)) continue;
+                total += stack.getCount();
+                if (total >= (long) input.count() * limit) return limit;
+            }
+            return (int) (total / input.count());
+        }
         int[] remaining = new int[BANK];
         return BatchSchedule.largestFitting(limit, count -> {
             for (int i = 0; i < BANK; i++) remaining[i] = inv.getStackInSlot(i).getCount();
@@ -100,7 +113,9 @@ final class AdvancedBatch {
 
     private static boolean start(AdvancedState state, AdvancedRecipe recipe) {
         var inv = state.inventory;
-        int limit = BatchSchedule.powerLimitedCount(recipe.time(), recipe.energy());
+        var unit = BatchSchedule.upgraded(recipe.time(), recipe.energy(),
+                state.parallelUpgrades, state.speedUpgrades, state.efficiencyUpgrades);
+        int limit = unit.limit();
         var liquid = recipe.fluidInput().orElse(null);
         if (liquid != null) {
             if (!liquid.test(state.tank.getFluid())) return false;
@@ -142,7 +157,7 @@ final class AdvancedBatch {
             }
         }
         if (liquid != null) state.tank.drain(liquid.amount() * count, IFluidHandler.FluidAction.EXECUTE);
-        var schedule = new BatchSchedule(count, recipe.time(), (long) recipe.energy() * count);
+        var schedule = unit.batch(count);
         state.job = new Job(schedule, reserved, results);
         state.markDirty.run();
         return true;

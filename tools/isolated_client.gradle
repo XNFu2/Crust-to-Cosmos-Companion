@@ -1,0 +1,77 @@
+// JDK 21: .\gradlew.bat runClient --offline --no-configuration-cache -I tools/isolated_client.gradle
+// This source set is only mounted as a mod root for this invocation. Never copied into main.
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
+
+afterProject { p ->
+    if (p != p.rootProject || !p.plugins.hasPlugin('net.neoforged.moddev')) return
+    if (!gradle.startParameter.offline || gradle.startParameter.taskNames != ['runClient']) {
+        throw new GradleException('Only runClient --offline is allowed.')
+    }
+    def parent = new File(p.projectDir, 'build/client-scenes')
+    def dir = new File(parent, UUID.randomUUID().toString())
+    if (parent.canonicalFile != parent.absoluteFile || dir.exists()) throw new GradleException("Unsafe path $dir")
+    // IE and IG are fixtures for the existing workshop models. No third party gameplay.
+    def fusion = p.findProperty('ctc.noFusion') != 'true'
+    def allowed = ['ImmersiveEngineering-1.21.1-12.4.2-194.jar', 'ImmersiveGeology-0.9.1-b5526.jar']
+    if (fusion) allowed.add('fusion-1.3.20-neoforge-mc1.21.1.jar')
+    def runtime = p.configurations.localRuntime
+    def fixtures = runtime.dependencies.collectMany { dependency ->
+        dependency.files.files.findAll { it.name in allowed && it.isFile() }
+    }
+    def sodium = p.findProperty('ctc.sodium') == 'true'
+    if (fixtures*.name.sort() != allowed.sort()) throw new GradleException("Missing scene fixtures: $allowed")
+    def renderer = new File(fixtures.first().parentFile, 'sodium-neoforge-0.8.15-mc1.21.1.jar')
+    if (sodium && !renderer.isFile()) throw new GradleException("Missing renderer: $renderer")
+    runtime.dependencies.clear()
+    p.dependencies.add('localRuntime', p.files(fixtures))
+    def scene = p.sourceSets.create('clientScene')
+    scene.java.setSrcDirs([p.file('tools/client_scene')])
+    scene.resources.setSrcDirs([p.file('tools/client_scene/resources')])
+    def profile = p.findProperty('ctc.profile') == 'true'
+    def checkGuide = p.findProperty('ctc.checkGuide') == 'true'
+    def measureFrames = p.findProperty('ctc.frames') == 'true'
+    scene.compileClasspath = p.sourceSets.main.output + p.sourceSets.main.compileClasspath
+    p.neoForge.mods.named(p.mod_id).configure { sourceSet(scene) }
+    p.neoForge.runs.named('client').configure {
+        gameDirectory.set(dir)
+        systemProperty 'ctc.test.scene', dir.absolutePath
+        systemProperty 'ctc.test.fusion', fusion.toString()
+        systemProperty 'ctc.test.sodium', sodium.toString()
+        systemProperty 'ctc.test.frames', measureFrames.toString()
+        systemProperty 'ctc.test.profile', profile.toString()
+        systemProperty 'ctc.test.checkGuide', checkGuide.toString()
+        programArguments.addAll '--width', '1440', '--height', '900'
+    }
+    p.tasks.named('runClient').configure {
+        dependsOn scene.classesTaskName
+        workingDir = dir
+        timeout.set(java.time.Duration.ofMinutes(7))
+        doFirst {
+            if (workingDir.canonicalFile != dir.absoluteFile || dir.canonicalFile != dir.absoluteFile ||
+                    (dir.exists() && dir.listFiles()?.length != 0) || runtime.dependencies.collectMany { it.files.files }*.name.sort() != allowed) {
+                throw new GradleException("Refusing unexpected directory or dependencies: $workingDir")
+            }
+            Files.createDirectories(dir.toPath())
+            if (sodium) {
+                // The distribution JAR is a service locator, not a dev classpath mod.
+                def mods = Files.createDirectory(dir.toPath().resolve('mods'))
+                Files.copy(renderer.toPath(), mods.resolve(renderer.name))
+            }
+            Files.writeString(dir.toPath().resolve('options.txt'),
+                'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:6\nsimulationDistance:5\ntutorialStep:none\n' +
+                    (measureFrames ? 'enableVsync:false\nmaxFps:120\n' : ''),
+                StandardOpenOption.CREATE_NEW)
+            logger.lifecycle("CTC isolated client directory: $dir")
+        }
+        doLast {
+            if (!new File(dir, 'complete.txt').isFile() || new File(dir, 'failure.txt').exists() ||
+                    (profile && new File(dir, 'complete.txt').getText('UTF-8').count('CTC_PERF machine=') != 6) ||
+                    (checkGuide && new File(dir, 'complete.txt').getText('UTF-8').count('preview checks ') != 2) ||
+                    (measureFrames && !new File(dir, 'frames.csv').isFile()) ||
+                    dir.listFiles().count { it.name.endsWith('.png') && it.length() > 0 } != 25) {
+                throw new GradleException("Missing scene evidence. See $dir and logs/latest.log")
+            }
+        }
+    }
+}

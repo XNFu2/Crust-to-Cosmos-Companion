@@ -18,9 +18,10 @@ import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
 public final class AdvancedState {
-    static final int BANK = 16, SLOTS = 2 * BANK;
+    private static final int LEGACY_BANK = 16;
+    static final int BANK = 24, SLOTS = 2 * BANK;
     public static final int PARALLEL_LIMIT = BatchSchedule.PARALLEL_LIMIT;
-    public static final int TANK_CAPACITY = 64_000;
+    public static final int TANK_CAPACITY = 96_000;
     public static final int POWER_LIMIT = BatchSchedule.POWER_LIMIT;
     public static final int CAPACITY = 64 * POWER_LIMIT;
 
@@ -108,8 +109,10 @@ public final class AdvancedState {
     final FluidTank tank;
     final IItemHandler input, output;
     final IFluidHandler fluid;
+    int parallelUpgrades, speedUpgrades, efficiencyUpgrades;
     boolean secondary, export = true;
     boolean changed = true, outputChanged = true;
+    AdvancedLogic.Wiring wiring; // Runtime positions only. Neither saved nor synced.
     int tick, lastSignal = -1;
     Status status = Status.IDLE, lastStatus;
     Job job;
@@ -117,7 +120,6 @@ public final class AdvancedState {
 
     public boolean running, inverted;
     public int clientSignal;
-    public float previousPhase, phase;
 
     AdvancedState(Runnable markDirty, LongSupplier gameTime) {
         this(markDirty, gameTime, () -> true);
@@ -176,11 +178,50 @@ public final class AdvancedState {
         private int index(int slot) { return offset + java.util.Objects.checkIndex(slot, BANK); }
     }
 
+    public static int parallelLimit(int parallelUpgrades) {
+        return BatchSchedule.parallelLimit(parallelUpgrades);
+    }
+
+    void setUpgrades(int parallel, int speed, int efficiency) {
+        if (!BatchSchedule.validUpgrades(parallel, speed, efficiency))
+            throw new IllegalArgumentException("Invalid upgrades");
+        if (parallel == parallelUpgrades && speed == speedUpgrades && efficiency == efficiencyUpgrades) return;
+        parallelUpgrades = parallel;
+        speedUpgrades = speed;
+        efficiencyUpgrades = efficiency;
+        changed = true;
+        markDirty.run();
+    }
+
+    private void writeUpgrades(CompoundTag tag) {
+        tag.putInt("parallelUpgrades", parallelUpgrades);
+        tag.putInt("speedUpgrades", speedUpgrades);
+        tag.putInt("efficiencyUpgrades", efficiencyUpgrades);
+    }
+
+    // NeoForge restores the saved handler size. Move only the old output bank before deserializing.
+    private static CompoundTag migrateInventory(CompoundTag saved) {
+        if (saved.getInt("Size") == SLOTS) return saved;
+        CompoundTag expanded = saved.copy();
+        expanded.putInt("Size", SLOTS);
+        if (saved.getInt("Size") == 2 * LEGACY_BANK) {
+            ListTag items = expanded.getList("Items", Tag.TAG_COMPOUND);
+            for (int i = 0; i < items.size(); i++) {
+                CompoundTag item = items.getCompound(i);
+                int slot = item.getInt("Slot");
+                if (slot >= LEGACY_BANK && slot < 2 * LEGACY_BANK)
+                    item.putInt("Slot", BANK + slot - LEGACY_BANK);
+            }
+        }
+        return expanded;
+    }
+
     int signal() {
         return job == null ? 0 : 1 + (int) (14L * job.progress / job.schedule.ticks());
     }
 
     public void writeSaveNBT(CompoundTag nbt, HolderLookup.Provider reg) {
+        writeUpgrades(nbt);
         nbt.putInt("energy", energy.getEnergyStored());
         nbt.putLong("receivedAt", energy.receivedAt);
         nbt.putInt("received", energy.received);
@@ -193,10 +234,15 @@ public final class AdvancedState {
     }
 
     public void readSaveNBT(CompoundTag nbt, HolderLookup.Provider reg) {
+        parallelUpgrades = nbt.getInt("parallelUpgrades");
+        speedUpgrades = nbt.getInt("speedUpgrades");
+        efficiencyUpgrades = nbt.getInt("efficiencyUpgrades");
+        if (!BatchSchedule.validUpgrades(parallelUpgrades, speedUpgrades, efficiencyUpgrades))
+            parallelUpgrades = speedUpgrades = efficiencyUpgrades = 0;
         energy.load(nbt.getInt("energy"));
         energy.receivedAt = nbt.getLong("receivedAt");
         energy.received = Math.clamp(nbt.getInt("received"), 0, POWER_LIMIT);
-        if (nbt.contains("inventory")) inventory.deserializeNBT(reg, nbt.getCompound("inventory"));
+        if (nbt.contains("inventory")) inventory.deserializeNBT(reg, migrateInventory(nbt.getCompound("inventory")));
         if (nbt.contains("tank")) tank.readFromNBT(reg, nbt.getCompound("tank"));
         inverted = nbt.getBoolean("inverted");
         secondary = nbt.getBoolean("secondary");
@@ -219,6 +265,7 @@ public final class AdvancedState {
 
     CompoundTag panel(HolderLookup.Provider reg) {
         CompoundTag t = new CompoundTag();
+        writeUpgrades(t);
         t.putInt("energy", energy.getEnergyStored());
         t.putInt("status", status.ordinal());
         t.putBoolean("secondary", secondary);

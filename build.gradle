@@ -42,6 +42,7 @@ def instanceModsDir = file(
 )
 def xaeroWorldMapJar = new File(instanceModsDir, 'xaeroworldmap-neoforge-1.21.1-1.47.0.jar')
 def xaeroMinimapJar = new File(instanceModsDir, 'xaerominimap-neoforge-1.21.1-26.6.0.jar')
+def fusionJar = new File(instanceModsDir, 'fusion-1.3.20-neoforge-mc1.21.1.jar')
 def igJar = new File(instanceModsDir, 'ImmersiveGeology-0.9.1-b5526.jar')
 def ieJar = new File(instanceModsDir, 'ImmersiveEngineering-1.21.1-12.4.2-194.jar')
 def ipJar = new File(instanceModsDir, 'ImmersivePetroleum-1.21.1-4.5.0-39.jar')
@@ -123,9 +124,11 @@ tasks.named('test', Test).configure {
 }
 
 dependencies {
+    testImplementation files(sourceSets.main.compileClasspath)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     compileOnly files(
+            fusionJar,
             igJar,
             ieJar,
             ipJar,
@@ -139,6 +142,7 @@ dependencies {
             ftbLibraryJar
     )
     localRuntime files([
+            fusionJar,
             ieJar,
             igJar,
             ipJar,

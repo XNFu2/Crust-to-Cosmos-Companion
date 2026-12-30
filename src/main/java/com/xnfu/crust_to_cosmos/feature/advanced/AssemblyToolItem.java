@@ -54,7 +54,7 @@ final class AssemblyToolItem extends Item {
         if (level.captureBlockSnapshots || level.restoringBlockSnapshots) return;
         var layout = machine.layout;
         var cells = new ArrayList<AdvancedAssembly.Cell>(layout.getBlueprint().size());
-        if (!AdvancedAssembly.inspect(level, machine, anchor, front, player, true, cells)) return;
+        if (!AdvancedAssembly.inspect(level, machine, anchor, front, player, cells)) return;
         cells.removeIf(cell -> !cell.original().isAir());
         cells.sort(Comparator.comparingInt(cell -> cell.local().getY()));
 

@@ -1,6 +1,7 @@
 // Run with JDK 21 from the companion repo:
 // .\gradlew.bat runGameTestServer --offline --no-configuration-cache -I tools/isolated_gametest.gradle
 // Add "-Pctc.advancedOnly=true" to omit all legacy fixture mods.
+// Add "-Pctc.perf=true" for ONLY the two isolated microbenchmarks. Read CTC_PERF rows in logs/latest.log.
 // Each invocation writes its own disposable world and logs below build/gametests/.
 // Only CTC GameTests and the dependencies required by its legacy fixtures should load.
 import java.nio.file.Files
@@ -22,9 +23,22 @@ afterProject { project ->
     if (project.findProperty("ctc.advancedOnly") == "true") fixtures = []
     runtime.dependencies.clear()
     project.dependencies.add("localRuntime", project.files(fixtures))
+    def perf = project.findProperty("ctc.perf") == "true"
+    if (perf) {
+        def probe = project.sourceSets.create("machinePerf")
+        probe.java.setSrcDirs([project.file("tools/machine_perf")])
+        probe.compileClasspath = project.sourceSets.main.output + project.sourceSets.main.compileClasspath
+        project.tasks.named(probe.processResourcesTaskName).configure {
+            from(project.file("src/main/resources/data/crust_to_cosmos/structure/gametest_empty_16x18x16.nbt")) {
+                into "data/ctc_perf/structure"
+            }
+        }
+        project.neoForge.mods.named(project.mod_id).configure { sourceSet(probe) }
+        project.tasks.named("runGameTestServer").configure { dependsOn probe.classesTaskName }
+    }
     project.neoForge.runs.named("gameTestServer").configure {
         gameDirectory.set(sandbox)
-        systemProperty "neoforge.enabledGameTestNamespaces", "crust_to_cosmos"
+        systemProperty "neoforge.enabledGameTestNamespaces", (perf ? "ctc_perf" : "crust_to_cosmos")
     }
     project.tasks.named("runGameTestServer").configure {
         workingDir = sandbox
@@ -43,6 +57,15 @@ afterProject { project ->
             if (log.contains("/ERROR]")) throw new GradleException("GameTest logged errors: $latest")
             if (!(log =~ /All [1-9][0-9]* required tests passed/)) {
                 throw new GradleException("No GameTest pass summary in $latest")
+            }
+            if (perf) {
+                if (!log.contains("All 2 required tests passed")) throw new GradleException("Unexpected probe count: $latest")
+                ["SEPARATOR", "TOWER"].each { machine ->
+                    ["projection_v061", "inspect", "form", "dismantle", "idle", "match", "running", "wired"].each { metric ->
+                        def key = "CTC_PERF machine=$machine metric=$metric "
+                        if (log.count(key) != 1) throw new GradleException("Expected one $key in $latest")
+                    }
+                }
             }
         }
     }

@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.xnfu.crust_to_cosmos.mixin.CtcMixinPlugin",
   "mixins": [
+    "BrandonMultiBlockManagerMixin",
     "NoiseChunkMixin",
     "XaeroMinimapConfigCommonMixin",
     "IePotionHelperMixin"

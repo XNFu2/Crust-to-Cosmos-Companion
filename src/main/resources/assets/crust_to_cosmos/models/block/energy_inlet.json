@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "crust_to_cosmos:block/flux_power"
+  }
+}

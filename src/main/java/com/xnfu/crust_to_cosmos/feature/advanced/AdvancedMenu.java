@@ -19,6 +19,7 @@ import static com.xnfu.crust_to_cosmos.feature.advanced.AdvancedState.*;
 
 public final class AdvancedMenu extends AbstractContainerMenu {
     public static final int EXPORT = 1, MODE = 2, CLEAR_TANK = 3;
+    public static final int BANK_SIZE = BANK, MACHINE_SLOTS = SLOTS;
     public final AdvancedMachine machine;
     public final BlockPos masterPos;
     private final BlockPos access;
@@ -27,6 +28,7 @@ public final class AdvancedMenu extends AbstractContainerMenu {
     private CompoundTag last;
     private int tick;
 
+    public int parallelUpgrades, speedUpgrades, efficiencyUpgrades;
     public int energy, progress, time, parallel, power;
     public Status status = Status.IDLE;
     public boolean export, secondary;
@@ -42,8 +44,8 @@ public final class AdvancedMenu extends AbstractContainerMenu {
         state = storageState;
         var storage = state != null ? state.inventory : new ItemStackHandler(SLOTS);
         for (int i = 0; i < SLOTS; i++) {
-            int x = (i < BANK ? 11 : 131) + 18 * (i % 4);
-            int y = 27 + 18 * ((i % BANK) / 4);
+            int x = (i < BANK ? 11 : 167) + 18 * (i % 6);
+            int y = 27 + 18 * ((i % BANK) / 6);
             addSlot(new SlotItemHandler(storage, i, x, y) {
                 @Override public boolean mayPlace(ItemStack stack) {
                     return index < BANK && super.mayPlace(stack);
@@ -59,8 +61,8 @@ public final class AdvancedMenu extends AbstractContainerMenu {
                 }
             });
         }
-        for (int i = 0; i < 27; i++) addSlot(new Slot(inv, i + 9, 35 + 18 * (i % 9), 136 + 18 * (i / 9)));
-        for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 35 + 18 * i, 194));
+        for (int i = 0; i < 27; i++) addSlot(new Slot(inv, i + 9, 71 + 18 * (i % 9), 136 + 18 * (i / 9)));
+        for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 71 + 18 * i, 194));
     }
 
     @Override
@@ -126,6 +128,9 @@ public final class AdvancedMenu extends AbstractContainerMenu {
         progress = tag.getInt("progress");
         time = tag.getInt("time");
         parallel = tag.getInt("parallel");
+        parallelUpgrades = tag.getInt("parallelUpgrades");
+        speedUpgrades = tag.getInt("speedUpgrades");
+        efficiencyUpgrades = tag.getInt("efficiencyUpgrades");
         power = tag.getInt("power");
         export = tag.getBoolean("export");
         secondary = tag.getBoolean("secondary");

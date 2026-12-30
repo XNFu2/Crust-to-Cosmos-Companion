@@ -15,21 +15,44 @@ public final class BatchScheduleCheck {
 
     public static void main(String[] args) {
         reject(0, 1, 1);
-        reject(65, 1, 1);
+        reject(97, 1, 1);
         reject(1, 0, 1);
         reject(1, 1, 0);
         reject(1, 2, 2L * BatchSchedule.POWER_LIMIT + 1);
         int cases = 0;
-        for (int upper = 0; upper <= 64; upper++) {
-            for (int limit = 0; limit <= 64; limit++) {
+        for (int upper = 0; upper <= 96; upper++) {
+            for (int limit = 0; limit <= 96; limit++) {
                 final int ceiling = limit;
                 int[] calls = {0};
                 int count = BatchSchedule.largestFitting(upper, n -> {
                     calls[0]++;
                     return n <= ceiling;
                 });
-                if (count != Math.min(upper, limit) || calls[0] > 7) throw new AssertionError("Output fit");
+                if (count != Math.min(upper, limit) || calls[0] > 8) throw new AssertionError("Output fit");
                 ++cases;
+            }
+        }
+        for (int p = 0; p <= 2; p++) {
+            for (int s = 0; s <= 2; s++) {
+                for (int e = 0; e <= 2; e++) {
+                    if (BatchSchedule.validUpgrades(p, s, e) != (p + s + e <= 4))
+                        throw new AssertionError("Upgrade validation");
+                    if (p + s + e > 4) continue;
+                    for (int ticks : new int[]{1, 7, 100, 101, 2048, Integer.MAX_VALUE}) {
+                        long budget = (long) ticks * BatchSchedule.POWER_LIMIT;
+                        for (int energy : new int[]{1, 101, (int) Math.min(Integer.MAX_VALUE, budget)}) {
+                            var unit = BatchSchedule.upgraded(ticks, energy, p, s, e);
+                            long discounted = energy - (long) energy * e / 10;
+                            long duration = Math.max(ticks - (long) ticks * 15 * s / 100,
+                                    (discounted - 1) / BatchSchedule.POWER_LIMIT + 1);
+                            int limit = (int) Math.min(64 + 16 * p, duration * BatchSchedule.POWER_LIMIT / discounted);
+                            var batch = unit.batch(limit);
+                            if (unit.limit() != limit || batch.ticks() != duration || batch.energy() != discounted * limit
+                                    || batch.charge(0) > BatchSchedule.POWER_LIMIT) throw new AssertionError("Upgrade math");
+                            ++cases;
+                        }
+                    }
+                }
             }
         }
         var rng = new Random(0x435443);

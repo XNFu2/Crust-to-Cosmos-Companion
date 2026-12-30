@@ -2,6 +2,19 @@
   "replace": false,
   "values": [
     "crust_to_cosmos:electromagnetic_separator",
-    "crust_to_cosmos:plasma_refining_tower"
+    "crust_to_cosmos:plasma_refining_tower",
+    "crust_to_cosmos:advanced_casing",
+    "crust_to_cosmos:core_frame",
+    "crust_to_cosmos:field_winding",
+    "crust_to_cosmos:torch_insulator",
+    "crust_to_cosmos:containment_glass",
+    "crust_to_cosmos:flux_port",
+    "crust_to_cosmos:item_inlet",
+    "crust_to_cosmos:item_outlet",
+    "crust_to_cosmos:fluid_inlet",
+    "crust_to_cosmos:energy_inlet",
+    "crust_to_cosmos:parallel_module",
+    "crust_to_cosmos:speed_module",
+    "crust_to_cosmos:efficiency_module"
   ]
 }

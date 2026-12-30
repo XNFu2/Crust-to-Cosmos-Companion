@@ -1,0 +1,12 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "crust_to_cosmos:block/connected/efficiency_module",
+    "end": "crust_to_cosmos:block/connected/flux_lid"
+  },
+  "connections": {
+    "type": "crust_to_cosmos:machine_panel"
+  }
+}

@@ -104,7 +104,7 @@ final class AdvancedMachineJeiCategory implements IRecipeCategory<RecipeHolder<A
         long peak = Math.ceilDiv((long) recipe.energy(), recipe.time());
         long cap = Math.min(AdvancedState.PARALLEL_LIMIT, (long) recipe.time() * AdvancedState.POWER_LIMIT / recipe.energy());
         g.drawString(font, peak + " FE/t", 6, 73, 0xFFE7E9F1, false);
-        var parallel = Component.translatable("gui.crust_to_cosmos.advanced.max_parallel", cap);
+        var parallel = Component.translatable("gui.crust_to_cosmos.advanced.base_parallel", cap);
         g.drawString(font, parallel, WIDTH - 6 - font.width(parallel), 73, 0xFF8ADCEC, false);
     }
 }

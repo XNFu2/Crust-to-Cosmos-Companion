@@ -1,0 +1,11 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "crust_to_cosmos:block/connected/containment_glass"
+  },
+  "connections": {
+    "type": "crust_to_cosmos:machine_panel"
+  }
+}

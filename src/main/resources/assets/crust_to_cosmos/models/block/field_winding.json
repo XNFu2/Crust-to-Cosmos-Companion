@@ -2,6 +2,6 @@
   "parent": "minecraft:block/cube_column",
   "textures": {
     "side": "crust_to_cosmos:block/field_winding",
-    "end": "crust_to_cosmos:block/flux_lid"
+    "end": "crust_to_cosmos:block/field_winding_top"
   }
 }

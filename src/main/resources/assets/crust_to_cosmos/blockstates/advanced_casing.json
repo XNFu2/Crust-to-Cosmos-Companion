@@ -1,7 +1,31 @@
 {
   "variants": {
-    "": {
+    "detail=plain": {
       "model": "crust_to_cosmos:block/advanced_casing"
+    },
+    "detail=switch": {
+      "model": "crust_to_cosmos:block/advanced_casing_switch"
+    },
+    "detail=gauge": {
+      "model": "crust_to_cosmos:block/advanced_casing_gauge"
+    },
+    "detail=feed": {
+      "model": "crust_to_cosmos:block/advanced_casing"
+    },
+    "detail=eject": {
+      "model": "crust_to_cosmos:block/advanced_casing"
+    },
+    "detail=fluid": {
+      "model": "crust_to_cosmos:block/advanced_casing"
+    },
+    "detail=power": {
+      "model": "crust_to_cosmos:block/advanced_casing"
+    },
+    "detail=core": {
+      "model": "crust_to_cosmos:block/advanced_casing"
+    },
+    "detail=bay": {
+      "model": "crust_to_cosmos:block/advanced_casing_bay"
     }
   }
 }

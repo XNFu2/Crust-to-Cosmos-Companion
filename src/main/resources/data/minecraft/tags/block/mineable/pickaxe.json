@@ -12,6 +12,13 @@
     { "id": "crust_to_cosmos:plasma_controller", "required": false },
     { "id": "crust_to_cosmos:electromagnetic_separator", "required": false },
     { "id": "crust_to_cosmos:plasma_refining_tower", "required": false },
-    { "id": "crust_to_cosmos:ore_processor", "required": false }
+    { "id": "crust_to_cosmos:ore_processor", "required": false },
+    "crust_to_cosmos:item_inlet",
+    "crust_to_cosmos:item_outlet",
+    "crust_to_cosmos:fluid_inlet",
+    "crust_to_cosmos:energy_inlet",
+    "crust_to_cosmos:parallel_module",
+    "crust_to_cosmos:speed_module",
+    "crust_to_cosmos:efficiency_module"
   ]
 }

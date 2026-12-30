@@ -6,8 +6,9 @@ from pathlib import Path
 from workshop import press, assembler, vessel, bank
 from plant import plant
 from mesh import ROOT
-from refining import separator, tower
-from refining_assets import components, inventory
+from refining import separator, tower, components
+from refining_assets import assembly_tool, textures
+from refining_connected import atlases
 
 
 def station_numbers():
@@ -58,6 +59,7 @@ def main():
             if not path.is_file() or path.read_bytes() != contents:
                 stale.append(path.name)
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(contents)
 
     factories = (separator, tower)
@@ -65,20 +67,18 @@ def main():
         numbers = ROOT / "assets/crust_to_cosmos/textures/block/station_numbers.png"
         emit(numbers, station_numbers())
         factories = (press, assembler, vessel, bank, plant) + factories
-    for path, contents in components():
-        emit(path, contents)
+    for resources in (assembly_tool, textures, atlases, components):
+        for path, contents in resources():
+            emit(path, contents)
     for factory in factories:
         m = factory()
         if factory in (separator, tower):
-            from refining_preview import machine_preview
-            machine_preview(m, args.preview)
-        elif args.textures:
-            from preview import inspect_model
-            inspect_model(m, args.textures, args.preview)
-        for path, contents in m.assets():
-            emit(path, contents)
-        if factory in (separator, tower):
-            for path, contents in inventory(m.name):
+            emit(ROOT / f"data/crust_to_cosmos/structure/multiblocks/{m.name}.nbt", m.nbt())
+        else:
+            if args.textures:
+                from preview import inspect_model
+                inspect_model(m, args.textures, args.preview)
+            for path, contents in m.assets():
                 emit(path, contents)
         print(f"{m.name:24} {str(m.size):14} {len(m.cells):4} blocks")
         if args.materials:
@@ -89,8 +89,16 @@ def main():
     if stale:
         raise SystemExit("Regenerate stale assets: " + ", ".join(stale))
     if args.preview:
-        from refining_preview import sheets
-        sheets(args.preview, args.vanilla)
+        from refining_preview import render
+        render(args.preview)
+        if args.vanilla:
+            from refining_pixel_review import audit, previews
+            from refining_assets import images
+            from zipfile import ZipFile
+            atlas = dict(images())
+            audit(atlas, args.preview)
+            with ZipFile(args.vanilla) as jar:
+                previews(atlas, jar, args.preview)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "item": "minecraft:copper_ingot"
+    },
+    "X": {
+      "item": "minecraft:hopper"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "crust_to_cosmos:flux_port"
+    }
+  },
+  "pattern": [
+    " X ",
+    "MBM",
+    "R R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crust_to_cosmos:item_inlet"
+  }
+}

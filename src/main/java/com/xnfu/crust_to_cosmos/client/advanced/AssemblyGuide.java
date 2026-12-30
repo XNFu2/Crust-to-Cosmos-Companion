@@ -1,6 +1,7 @@
 package com.xnfu.crust_to_cosmos.client.advanced;
 
 import com.xnfu.crust_to_cosmos.feature.advanced.AdvancedMachine;
+import com.xnfu.crust_to_cosmos.feature.advanced.AdvancedSocket;
 import com.xnfu.crust_to_cosmos.feature.multiblock.CtcPartVisualRole;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -123,7 +124,8 @@ public final class AssemblyGuide extends Screen {
         line(g, title, 11, 8, 146, INK);
         line(g, label("size", layout.sizeX(), layout.sizeZ(), layout.sizeY()), 162, 8, 116, accent);
         g.drawCenteredString(font, "x", W - 13, 7, mx >= W - 22 && my < 20 ? accent : INK);
-        line(g, label("place"), 10, 25, W - 20, MUTED);
+        if (layer == 1) line(g, label("bay_swap"), 10, 25, W - 20, 0xFFFFCE63);
+        else line(g, label("place"), 10, 25, W - 20, MUTED);
         line(g, label("materials"), 176, 41, 121, accent);
         line(g, label("select"), 176, 181, 121, MUTED);
         line(g, label("dismantle"), 176, 195, 121, MUTED);
@@ -159,9 +161,18 @@ public final class AssemblyGuide extends Screen {
                     g.pose().popPose();
                     if (role != CtcPartVisualRole.NONE) g.renderOutline(px, py, cell, cell, accent);
                 }
+                boolean bay = m != null && AdvancedSocket.isBay(layout, pos);
+                if (bay) g.renderOutline(px, py, cell, cell, 0xFFFFCE63);
                 if (mx >= px && mx < px + cell && my >= py && my < py + cell) {
                     g.renderOutline(px, py, cell, cell, INK);
                     tip.add(m == null ? label("air") : m.stack().getHoverName());
+                    if (bay) {
+                        tip.add(label("bay").copy().withStyle(ChatFormatting.GOLD));
+                        tip.add(label("bay_swap"));
+                        tip.add(label("bay_port").copy().withStyle(ChatFormatting.AQUA));
+                        tip.add(label("bay_module").copy().withStyle(ChatFormatting.AQUA));
+                        tip.add(label("bay_reset").copy().withStyle(ChatFormatting.GRAY));
+                    }
                     if (role != CtcPartVisualRole.NONE) {
                         var face = layout.getVisualFacing(pos);
                         tip.add(label("port." + role.getLangSuffix()).copy().withStyle(ChatFormatting.AQUA)

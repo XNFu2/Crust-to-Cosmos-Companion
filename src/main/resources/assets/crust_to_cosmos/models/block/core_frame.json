@@ -1,7 +1,6 @@
 {
-  "parent": "minecraft:block/cube_column",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "side": "crust_to_cosmos:block/core_frame",
-    "end": "crust_to_cosmos:block/core_frame"
+    "all": "crust_to_cosmos:block/core_frame"
   }
 }

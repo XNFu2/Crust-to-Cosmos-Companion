@@ -2,6 +2,6 @@
   "parent": "minecraft:block/cube_column",
   "textures": {
     "side": "crust_to_cosmos:block/torch_insulator",
-    "end": "crust_to_cosmos:block/flux_lid"
+    "end": "crust_to_cosmos:block/torch_insulator_top"
   }
 }

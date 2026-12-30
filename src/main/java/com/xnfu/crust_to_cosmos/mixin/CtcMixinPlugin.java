@@ -29,6 +29,9 @@ public final class CtcMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(".BrandonMultiBlockManagerMixin")) {
+            return isModLoaded("brandonscore");
+        }
         if (mixinClassName.endsWith(".FtbObservationClientMixin")) {
             return isModLoaded("ftbquests");
         }

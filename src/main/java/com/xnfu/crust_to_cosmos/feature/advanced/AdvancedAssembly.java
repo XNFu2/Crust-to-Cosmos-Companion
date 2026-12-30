@@ -2,6 +2,7 @@ package com.xnfu.crust_to_cosmos.feature.advanced;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -15,8 +16,12 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
+import static com.xnfu.crust_to_cosmos.CrustToCosmosCompanion.LOGGER;
 import static com.xnfu.crust_to_cosmos.feature.advanced.AdvancedPartBlock.FACING;
 import static com.xnfu.crust_to_cosmos.feature.advanced.AdvancedPartBlock.PROXY;
 
@@ -24,7 +29,38 @@ import static com.xnfu.crust_to_cosmos.feature.advanced.AdvancedPartBlock.PROXY;
 final class AdvancedAssembly {
     private AdvancedAssembly() {}
 
-    record Cell(BlockPos pos, BlockPos local, BlockState original) {}
+    private record Slot(BlockPos local, BlockPos offset, BlockState expected, BlockState formed) {}
+    record Cell(BlockPos pos, Slot slot, BlockState original) {
+        BlockPos local() { return slot.local; }
+    }
+
+    // At most three component layouts per machine, four rotations each. Compile only
+    // on first use after registration. No level, world position, player or inventory.
+    private static final Map<AdvancedMachine.Layout, EnumMap<Rotation, List<Slot>>> PLANS = new IdentityHashMap<>();
+
+    private static synchronized List<Slot> plan(AdvancedMachine machine, AdvancedMachine.Layout layout, Rotation rotation) {
+        var rotations = PLANS.computeIfAbsent(layout, key -> new EnumMap<>(Rotation.class));
+        var cached = rotations.get(rotation);
+        if (cached != null) return cached;
+        var slots = new ArrayList<Slot>(machine.volume.size());
+        var controller = machine.block().defaultBlockState().setValue(FACING, rotation.rotate(Direction.SOUTH))
+                .setValue(PROXY, false);
+        for (var local : machine.volume) {
+            var offset = local.subtract(layout.masterPos()).rotate(rotation);
+            // A null expected state means required air. Do not treat missing registry entries as free cells.
+            var expected = layout.getBlueprint().containsKey(local) ? layout.getTemplateState(local) : null;
+            BlockState formed = null;
+            if (expected != null && !expected.isAir()) {
+                formed = local.equals(layout.masterPos()) ? controller
+                        : AdvancedSocket.formed(machine, layout, local, expected, rotation);
+            }
+            slots.add(new Slot(local, offset, expected, formed));
+        }
+        var result = List.copyOf(slots);
+        rotations.put(rotation, result);
+        return result;
+    }
+
     private static final int REPLACE = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     static Rotation rotation(Direction front) {
@@ -55,50 +91,69 @@ final class AdvancedAssembly {
         return true;
     }
 
-    private static boolean canChange(Level level, Player player, BlockPos pos, Direction face) {
+    static boolean canChange(Level level, Player player, BlockPos pos, Direction face) {
         return player.mayBuild() && !player.isSpectator() && level.mayInteract(player, pos)
                 && player.mayUseItemAt(pos, face, player.getMainHandItem());
     }
 
     // Partial construction and final formation must agree on orientation, clearance and permissions.
     static boolean inspect(Level level, AdvancedMachine machine, BlockPos anchor, Direction front, Player player,
-                           boolean allowMissing, List<Cell> cells) {
-        var layout = machine.layout;
+                           List<Cell> cells) {
+        return accessible(level, machine.layout, anchor, rotation(front), player)
+                && inspectCells(level, machine, machine.layout, anchor, front, player, true, cells)
+                && (AdvancedSocket.count(machine.layout, cells).valid() || message(player, "module_limit"));
+    }
+
+    private static boolean accessible(Level level, AdvancedMachine.Layout layout, BlockPos anchor,
+                                      Rotation rotation, Player player) {
+        if (!loaded(level, layout, anchor, rotation)
+                || !level.isInWorldBounds(layout.world(anchor, BlockPos.ZERO, rotation))
+                || !level.isInWorldBounds(layout.world(anchor,
+                        new BlockPos(layout.sizeX() - 1, layout.sizeY() - 1, layout.sizeZ() - 1), rotation))) {
+            return message(player, "unloaded");
+        }
+        return true;
+    }
+
+    private static boolean inspectCells(Level level, AdvancedMachine machine, AdvancedMachine.Layout layout, BlockPos anchor,
+                                        Direction front, Player player, boolean allowMissing, List<Cell> cells) {
         Rotation rotation = rotation(front);
-        if (!loaded(level, layout, anchor, rotation)) return message(player, "unloaded");
-        for (BlockPos cursor : BlockPos.betweenClosed(0, 0, 0, layout.sizeX() - 1, layout.sizeY() - 1, layout.sizeZ() - 1)) {
-            var pos = layout.world(anchor, cursor, rotation);
-            if (!level.isInWorldBounds(pos)) return message(player, "unloaded");
-            var original = level.getBlockState(pos);
-            if (!layout.getBlueprint().containsKey(cursor)) {
-                if (!original.isAir()) return message(player, "obstructed", pos.toShortString());
+        var target = new BlockPos.MutableBlockPos();
+        for (var slot : plan(machine, layout, rotation)) {
+            var original = level.getBlockState(target.setWithOffset(anchor, slot.offset));
+            var expected = slot.expected;
+            if (expected == null) {
+                if (!original.isAir()) return message(player, "obstructed", target.toShortString());
                 continue;
             }
-            var expected = layout.getTemplateState(cursor);
-            if (allowMissing && original.isAir() && !expected.isAir()) {
+            if (expected.isAir()) return message(player, "obstructed", target.toShortString());
+            var pos = target.immutable();
+            if (allowMissing && original.isAir()) {
                 if (!level.isUnobstructed(expected, pos, CollisionContext.of(player))) {
                     return message(player, "blocked", pos.toShortString());
                 }
-            } else if (!original.is(expected.getBlock()) || original.isAir()) {
+            } else if (!AdvancedSocket.fits(layout, slot.local, original, expected)) {
                 if (!original.isAir()) return message(player, "wrong", pos.toShortString(), expected.getBlock().getName());
                 return message(player, "missing", expected.getBlock().getName(), pos.toShortString());
             }
-            if (original.hasBlockEntity()) return message(player, "occupied", pos.toShortString());
+            if (original.hasBlockEntity() && level.getBlockEntity(pos) != null) return message(player, "occupied", pos.toShortString());
             if (player != null && !canChange(level, player, pos, front)) {
                 return message(player, "denied", pos.toShortString());
             }
-            cells.add(new Cell(pos, cursor.immutable(), original));
+            cells.add(new Cell(pos, slot, original));
         }
         return true;
     }
 
     static boolean form(Level level, AdvancedMachine machine, BlockPos anchor, Direction front, Player player) {
-        var layout = machine.layout;
         Rotation rotation = rotation(front);
+        if (!accessible(level, machine.layout, anchor, rotation, player)) return false;
+        var layout = AdvancedSocket.projectionLayout(machine, level, anchor, rotation);
         List<Cell> cells = new ArrayList<>(layout.getBlueprint().size());
-        if (!inspect(level, machine, anchor, front, player, false, cells)) return false;
+        if (!inspectCells(level, machine, layout, anchor, front, player, false, cells)) return false;
+        var upgrades = AdvancedSocket.count(layout, cells);
+        if (!upgrades.valid()) return message(player, "module_limit");
 
-        var base = machine.block().defaultBlockState().setValue(FACING, front);
         List<AdvancedBlockEntity> placed = new ArrayList<>(cells.size());
         List<BlockSnapshot> snapshots = new ArrayList<>(cells.size());
         boolean committed = false;
@@ -106,7 +161,9 @@ final class AdvancedAssembly {
             for (var cell : cells) {
                 if (level.getBlockState(cell.pos) != cell.original) return message(player, "obstructed", cell.pos.toShortString());
                 if (player != null) snapshots.add(BlockSnapshot.create(level.dimension(), level, cell.pos, REPLACE));
-                BlockState formed = base.setValue(PROXY, !anchor.equals(cell.pos));
+                // Only the exact template state can use its cached result. Resolve swapped bays live.
+                BlockState formed = cell.original == cell.slot.expected || anchor.equals(cell.pos) ? cell.slot.formed
+                        : AdvancedSocket.formed(machine, layout, cell.local(), cell.original, rotation);
                 if (!level.setBlock(cell.pos, formed, REPLACE)) return message(player, "obstructed", cell.pos.toShortString());
                 if (!(level.getBlockEntity(cell.pos) instanceof AdvancedBlockEntity part)) {
                     if (level.getBlockState(cell.pos) == formed) level.setBlock(cell.pos, cell.original, REPLACE);
@@ -115,7 +172,8 @@ final class AdvancedAssembly {
                 // No inventory access or recursive teardown while the structure is provisional.
                 part.detached = true;
                 placed.add(part);
-                part.attach(cell.local);
+                if (part.isMaster()) part.fieldChamber = layout == machine.layout;
+                part.attach(cell.local());
             }
             // The place event reads the actual resulting state. A single multi-place event only
             // exposes its first position to listeners that inspect the usual getPos() property.
@@ -137,11 +195,14 @@ final class AdvancedAssembly {
             }
         }
 
-        for (var part : placed) part.detached = false;
+        for (var part : placed) {
+            if (part.isMaster()) upgrades.apply(part.state());
+            part.detached = false;
+        }
         for (var port : layout.ports()) {
             BlockPos target = layout.world(anchor, port, rotation);
             level.invalidateCapabilities(target);
-            level.updateNeighborsAt(target, machine.block());
+            level.updateNeighborsAt(target, level.getBlockState(target).getBlock());
         }
         message(player, "formed");
         return true;
@@ -159,7 +220,9 @@ final class AdvancedAssembly {
         List<AdvancedBlockEntity> parts = new ArrayList<>(layout.getBlueprint().size());
         // A real break can span chunk boundaries. Resolve that bounded footprint just once.
         // Always verify membership so overlapping builds and replacement blocks are left alone.
-        for (var local : layout.getBlueprint().keySet()) {
+        var positions = layout == broken.machine().layout
+                ? broken.machine().componentPositions : layout.getBlueprint().keySet();
+        for (var local : positions) {
             var pos = layout.world(anchor, local, rotation);
             if (pos.equals(broken.getBlockPos())) {
                 parts.add(broken);
@@ -169,6 +232,29 @@ final class AdvancedAssembly {
             }
         }
         return parts;
+    }
+
+    // Rollback is local to this level and this exact position. Save the part's
+    // payload (including NeoForge persistent data and attachments) before removal.
+    // No dimension, type, xyz metadata or component codec for empty component maps.
+    private record RestorePart(BlockState formed, CompoundTag data) {
+        static RestorePart capture(Level level, AdvancedBlockEntity part) {
+            var registries = level.registryAccess();
+            return new RestorePart(part.getBlockState(), part.components().isEmpty()
+                    ? part.saveCustomOnly(registries) : part.saveWithoutMetadata(registries));
+        }
+
+        boolean restore(Level level, AdvancedBlockEntity part) {
+            var pos = part.getBlockPos();
+            if (level.getBlockState(pos) != part.original() || !level.setBlock(pos, formed, REPLACE)) return false;
+            if (level.getBlockEntity(pos) instanceof AdvancedBlockEntity recreated && recreated.getType() == part.getType()) {
+                recreated.loadWithComponents(data, level.registryAccess());
+                recreated.setChanged();
+                level.sendBlockUpdated(pos, formed, formed, REPLACE);
+                return true;
+            }
+            return false;
+        }
     }
 
     /** A player's dismantle request is still cancellable, unlike an already broken block. */
@@ -194,25 +280,33 @@ final class AdvancedAssembly {
         // so a failed proxy write never has to reconstruct a running job or a legacy tank.
         parts.remove(master);
         parts.add(master);
-        var restored = new ArrayList<BlockSnapshot>(parts.size());
+        var restored = new ArrayList<RestorePart>(parts.size());
         boolean committed = false;
         try {
             for (var part : parts) part.detached = true;
             for (var part : parts) {
                 var pos = part.getBlockPos();
                 if (!present(level, part)) return message(player, "obstructed", pos.toShortString());
-                var snapshot = BlockSnapshot.create(level.dimension(), level, pos, REPLACE);
+                var snapshot = part == master ? null : RestorePart.capture(level, part);
                 if (!level.setBlock(pos, part.original(), REPLACE)) return message(player, "obstructed", pos.toShortString());
-                restored.add(snapshot);
+                if (snapshot != null) restored.add(snapshot);
             }
             committed = true;
         } finally {
             if (!committed) {
-                for (int i = 0; i < restored.size(); i++) {
-                    var snapshot = restored.get(i);
-                    if (snapshot.getCurrentState() == parts.get(i).original()) snapshot.restore();
+                try {
+                    for (int i = 0; i < restored.size(); i++) {
+                        var part = parts.get(i);
+                        try {
+                            if (!restored.get(i).restore(level, part))
+                                LOGGER.warn("Could not restore dismantled component at {}", part.getBlockPos());
+                        } catch (RuntimeException error) {
+                            LOGGER.error("Dismantle rollback failed at {}", part.getBlockPos(), error);
+                        }
+                    }
+                } finally {
+                    for (var part : parts) if (present(level, part)) part.detached = false;
                 }
-                for (var part : parts) if (present(level, part)) part.detached = false;
             }
         }
         master.machine().logic.dropExtraItems(master.state(), stack -> Block.popResource(level, anchor, stack));
@@ -234,7 +328,7 @@ final class AdvancedAssembly {
                 part.machine().logic.dropExtraItems(part.state(), stack -> Block.popResource(level, pos, stack));
             }
             // On a physical break onRemove runs after replacement. Vanilla drops handle that single part.
-            if (level.getBlockState(pos).is(part.machine().block()) && level.getBlockEntity(pos) == part) {
+            if (present(level, part)) {
                 level.setBlock(pos, part.original(), Block.UPDATE_ALL);
             }
         }

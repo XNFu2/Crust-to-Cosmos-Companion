@@ -66,7 +66,7 @@ public final class AdvancedBatchGameTests {
         state.energy.receiveEnergy(2155, false);
         AdvancedBatch.tick(state, list, true);
         AdvancedBatch.tick(state, list, true);
-        helper.assertTrue(state.status == Status.NO_ENERGY && state.job.progress == 1 && state.tank.isEmpty()
+        helper.assertTrue(state.status == Status.NO_ENERGY && state.job.progress == 1 && state.tank.getFluidAmount() == TANK_CAPACITY - 64_000
                 && state.job.schedule.parallel() == 64, "Unexpected reservation or brownout");
         var saved = new CompoundTag();
         state.writeSaveNBT(saved, reg);
@@ -163,17 +163,20 @@ public final class AdvancedBatchGameTests {
             helper.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, anchor, front) == null,
                     "Recovery outlet exposed on a current controller");
             for (Direction side : Direction.values()) {
-                helper.assertTrue(level.getCapability(Capabilities.EnergyStorage.BLOCK, power, side)
-                        == (side == Direction.UP ? state.energy : null), "Power side " + side);
-                helper.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK,
-                                layout.world(anchor, layout.fluid, rot), side)
-                        == (side == rot.rotate(Direction.WEST) ? state.fluid : null), "Tank side " + side);
-                helper.assertTrue(level.getCapability(Capabilities.ItemHandler.BLOCK,
-                                layout.world(anchor, layout.input, rot), side)
-                        == (side == rot.rotate(Direction.WEST) ? state.input : null), "Inlet side " + side);
-                helper.assertTrue(level.getCapability(Capabilities.ItemHandler.BLOCK,
-                                layout.world(anchor, layout.output, rot), side)
-                        == (side == rot.rotate(Direction.EAST) ? state.output : null), "Outlet side " + side);
+                var energy = level.getCapability(Capabilities.EnergyStorage.BLOCK, power, side);
+                var fluid = level.getCapability(Capabilities.FluidHandler.BLOCK, layout.world(anchor, layout.fluid, rot), side);
+                var inlet = level.getCapability(Capabilities.ItemHandler.BLOCK, layout.world(anchor, layout.input, rot), side);
+                var outlet = level.getCapability(Capabilities.ItemHandler.BLOCK, layout.world(anchor, layout.output, rot), side);
+                helper.assertTrue((energy != null) == (side == Direction.UP)
+                        && (energy == null || energy.receiveEnergy(42, true) == 42), "Power side " + side);
+                helper.assertTrue((fluid != null) == (side == rot.rotate(Direction.WEST))
+                        && (fluid == null || fluid.fill(new FluidStack(Fluids.WATER, 250),
+                        IFluidHandler.FluidAction.SIMULATE) == 250), "Tank side " + side);
+                var sample = new ItemStack(Items.GOLD_INGOT);
+                helper.assertTrue((inlet != null) == (side == rot.rotate(Direction.WEST))
+                        && (inlet == null || inlet.insertItem(0, sample, true).isEmpty()), "Inlet side " + side);
+                helper.assertTrue((outlet != null) == (side == rot.rotate(Direction.EAST))
+                        && (outlet == null || !outlet.insertItem(0, sample, true).isEmpty()), "Outlet side " + side);
             }
             state.inverted = true;
             state.inventory.setStackInSlot(BANK, new ItemStack(Items.GOLD_INGOT, 2));

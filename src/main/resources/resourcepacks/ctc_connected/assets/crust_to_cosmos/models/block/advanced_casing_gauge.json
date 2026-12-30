@@ -1,0 +1,12 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "crust_to_cosmos:block/connected/flux_gauge",
+    "end": "crust_to_cosmos:block/connected/advanced_casing"
+  },
+  "connections": {
+    "type": "crust_to_cosmos:machine_panel"
+  }
+}

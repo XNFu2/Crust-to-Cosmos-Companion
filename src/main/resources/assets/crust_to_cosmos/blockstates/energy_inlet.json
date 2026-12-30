@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "crust_to_cosmos:block/energy_inlet"
+    }
+  }
+}

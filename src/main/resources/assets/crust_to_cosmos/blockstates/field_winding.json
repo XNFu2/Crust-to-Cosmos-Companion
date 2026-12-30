@@ -1,6 +1,30 @@
 {
   "variants": {
-    "": {
+    "detail=plain": {
+      "model": "crust_to_cosmos:block/field_winding"
+    },
+    "detail=switch": {
+      "model": "crust_to_cosmos:block/field_winding"
+    },
+    "detail=gauge": {
+      "model": "crust_to_cosmos:block/field_winding"
+    },
+    "detail=feed": {
+      "model": "crust_to_cosmos:block/field_winding"
+    },
+    "detail=eject": {
+      "model": "crust_to_cosmos:block/field_winding"
+    },
+    "detail=fluid": {
+      "model": "crust_to_cosmos:block/field_winding"
+    },
+    "detail=power": {
+      "model": "crust_to_cosmos:block/field_winding"
+    },
+    "detail=core": {
+      "model": "crust_to_cosmos:block/field_winding_core"
+    },
+    "detail=bay": {
       "model": "crust_to_cosmos:block/field_winding"
     }
   }

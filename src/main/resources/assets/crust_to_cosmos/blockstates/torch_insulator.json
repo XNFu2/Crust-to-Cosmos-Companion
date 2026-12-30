@@ -1,6 +1,30 @@
 {
   "variants": {
-    "": {
+    "detail=plain": {
+      "model": "crust_to_cosmos:block/torch_insulator"
+    },
+    "detail=switch": {
+      "model": "crust_to_cosmos:block/torch_insulator"
+    },
+    "detail=gauge": {
+      "model": "crust_to_cosmos:block/torch_insulator"
+    },
+    "detail=feed": {
+      "model": "crust_to_cosmos:block/torch_insulator"
+    },
+    "detail=eject": {
+      "model": "crust_to_cosmos:block/torch_insulator"
+    },
+    "detail=fluid": {
+      "model": "crust_to_cosmos:block/torch_insulator"
+    },
+    "detail=power": {
+      "model": "crust_to_cosmos:block/torch_insulator"
+    },
+    "detail=core": {
+      "model": "crust_to_cosmos:block/torch_insulator_core"
+    },
+    "detail=bay": {
       "model": "crust_to_cosmos:block/torch_insulator"
     }
   }

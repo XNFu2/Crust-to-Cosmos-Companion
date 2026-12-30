@@ -1,5 +1,6 @@
 package com.xnfu.crust_to_cosmos.core.registry;
 
+import com.xnfu.crust_to_cosmos.feature.flint.FlintTools;
 import com.mojang.serialization.Codec;
 import com.xnfu.crust_to_cosmos.CrustToCosmosCompanion;
 import com.xnfu.crust_to_cosmos.feature.radar.GeologicalRadarBlock;
@@ -85,6 +86,7 @@ public final class ModRegistry {
                             .icon(() -> new ItemStack(GEOLOGICAL_RADAR_ITEM.get()))
                             .displayItems((params, output) -> {
                                 output.accept(GEOLOGICAL_RADAR_ITEM.get());
+                                FlintTools.addToTab(output);
                                 com.xnfu.crust_to_cosmos.feature.advanced.AdvancedMachine.addToTab(output);
                                 if (ModList.get().isLoaded("immersiveengineering")) {
                                     output.accept(com.xnfu.crust_to_cosmos.feature.ieext.common.IeExtRegistration.PRECISION_ASSEMBLER.blockItem().get());

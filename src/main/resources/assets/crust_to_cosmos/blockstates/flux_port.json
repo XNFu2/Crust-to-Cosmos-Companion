@@ -1,6 +1,30 @@
 {
   "variants": {
-    "": {
+    "detail=plain": {
+      "model": "crust_to_cosmos:block/flux_port"
+    },
+    "detail=switch": {
+      "model": "crust_to_cosmos:block/flux_port"
+    },
+    "detail=gauge": {
+      "model": "crust_to_cosmos:block/flux_port"
+    },
+    "detail=feed": {
+      "model": "crust_to_cosmos:block/flux_port_feed"
+    },
+    "detail=eject": {
+      "model": "crust_to_cosmos:block/flux_port_eject"
+    },
+    "detail=fluid": {
+      "model": "crust_to_cosmos:block/flux_port_fluid"
+    },
+    "detail=power": {
+      "model": "crust_to_cosmos:block/flux_port_power"
+    },
+    "detail=core": {
+      "model": "crust_to_cosmos:block/flux_port"
+    },
+    "detail=bay": {
       "model": "crust_to_cosmos:block/flux_port"
     }
   }

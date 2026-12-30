@@ -1,5 +1,6 @@
 package com.xnfu.crust_to_cosmos;
 
+import com.xnfu.crust_to_cosmos.feature.flint.FlintTools;
 import com.mojang.logging.LogUtils;
 import com.xnfu.crust_to_cosmos.client.advanced.AdvancedClientInit;
 import com.xnfu.crust_to_cosmos.client.ieext.IeExtClientInit;
@@ -40,6 +41,7 @@ public class CrustToCosmosCompanion {
         modContainer.registerConfig(ModConfig.Type.SERVER, CtcServerConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, CtcClientConfig.SPEC);
 
+        FlintTools.register(modEventBus, NeoForge.EVENT_BUS);
         ModRegistry.register(modEventBus);
         AdvancedMachine.register(modEventBus);
         modEventBus.addListener(ModNetwork::register);

@@ -29,6 +29,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -41,6 +42,8 @@ public enum AdvancedMachine {
 
     public static final class Layout extends MachineLayout {
         public final BlockPos input, output, fluid, power;
+        final List<BlockPos> bays;
+        private final List<BlockPos> allPorts;
 
         private Layout(String key, BlockPos master, String folder) {
             super(key, master, folder);
@@ -51,24 +54,46 @@ public enum AdvancedMachine {
             power = single(PORT_ENERGY_HV);
             redstonePos();
             comparatorPos();
+            int x = sizeX() / 2, z = sizeZ() - 1;
+            bays = List.of(new BlockPos(x - 1, 1, z), new BlockPos(x + 1, 1, z),
+                    new BlockPos(x - 1, 1, 0), new BlockPos(x + 1, 1, 0));
+            var ports = new ArrayList<>(List.of(input, output, fluid, power));
+            ports.addAll(bays);
+            allPorts = List.copyOf(ports);
         }
 
         public BlockPos world(BlockPos anchor, BlockPos local, Rotation rotation) {
-            return anchor.offset(local.subtract(masterPos()).rotate(rotation));
+            return world(anchor, local, rotation, null);
         }
 
-        List<BlockPos> ports() { return List.of(input, output, fluid, power); }
+        // Scans use one cursor. Never retain it or pass it to permission/event callbacks.
+        BlockPos world(BlockPos anchor, BlockPos local, Rotation rotation, BlockPos.MutableBlockPos cursor) {
+            int dx = local.getX() - masterPos().getX(), dz = local.getZ() - masterPos().getZ();
+            int x = anchor.getX(), z = anchor.getZ();
+            int y = anchor.getY() + local.getY() - masterPos().getY();
+            switch (rotation) {
+                case NONE -> { x += dx; z += dz; }
+                case CLOCKWISE_90 -> { x -= dz; z += dx; }
+                case CLOCKWISE_180 -> { x -= dx; z -= dz; }
+                case COUNTERCLOCKWISE_90 -> { x += dz; z -= dx; }
+            }
+            return cursor == null ? new BlockPos(x, y, z) : cursor.set(x, y, z);
+        }
+
+        List<BlockPos> ports() { return allPorts; }
     }
 
     private static final String MOD = CrustToCosmosCompanion.MODID;
     private static final List<Supplier<? extends Item>> COMPONENTS = new ArrayList<>();
+    private static final List<Supplier<? extends Block>> MATERIALS = new ArrayList<>();
     private static final DeferredRegister<RecipeType<?>> TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, MOD);
     private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD);
 
     public final ResourceLocation id;
     public final Layout layout;
-    final Layout legacy;
+    final Layout legacy, previous, v060, v061;
+    final List<BlockPos> componentPositions, volume, oldChecks;
     final AdvancedLogic logic = new AdvancedLogic();
     private final String controllerId;
     private Supplier<? extends Item> controller, displayItem;
@@ -82,6 +107,36 @@ public enum AdvancedMachine {
         id = ResourceLocation.fromNamespaceAndPath(CrustToCosmosCompanion.MODID, key);
         layout = new Layout(key, anchor, "structure/multiblocks");
         legacy = new Layout(key, oldAnchor, "legacy/v020");
+        previous = new Layout(key, anchor, "legacy/v051");
+        v060 = new Layout(key, anchor, "legacy/v060");
+        v061 = new Layout(key, anchor, "legacy/v061");
+        // Component assemblies persist the material in the block itself. Both old versions
+        // used the same save marker, so teardown checks the union and verifies each owner.
+        var positions = new LinkedHashSet<>(layout.getBlueprint().keySet());
+        positions.addAll(v061.getBlueprint().keySet());
+        positions.addAll(v060.getBlueprint().keySet());
+        componentPositions = List.copyOf(positions);
+        for (var old : List.of(v061, v060)) {
+            if (old.sizeX() != layout.sizeX() || old.sizeY() != layout.sizeY() || old.sizeZ() != layout.sizeZ()
+                    || !old.masterPos().equals(layout.masterPos()))
+                throw new IllegalStateException("Incompatible component bounds for " + key);
+        }
+        // Keep the canonical builder order. For the two old candidates only, test
+        // a distinguishing material first, then check every other cell including air.
+        volume = BlockPos.betweenClosedStream(0, 0, 0, layout.sizeX() - 1, layout.sizeY() - 1,
+                layout.sizeZ() - 1).map(BlockPos::immutable).toList();
+        var checks = new ArrayList<>(volume);
+        for (var pos : volume) {
+            var current = layout.getBlueprint().get(pos);
+            if (current != null && !AdvancedSocket.isBay(layout, pos)
+                    && !current.equals(v061.getBlueprint().get(pos))
+                    && !current.equals(v060.getBlueprint().get(pos))) {
+                checks.remove(pos);
+                checks.addFirst(pos);
+                break;
+            }
+        }
+        oldChecks = List.copyOf(checks);
         this.controllerId = controllerId;
     }
 
@@ -121,11 +176,15 @@ public enum AdvancedMachine {
         SERIALIZERS.register(bus);
         COMPONENTS.add(ModRegistry.ITEMS.register("assembly_tool", AssemblyToolItem::new));
         for (String component : List.of("advanced_casing", "core_frame", "field_winding",
-                "torch_insulator", "containment_glass", "flux_port")) {
-            var properties = metal();
+                "torch_insulator", "containment_glass", "flux_port", "item_inlet", "item_outlet",
+                "fluid_inlet", "energy_inlet", "parallel_module", "speed_module", "efficiency_module")) {
+            var properties = metal().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK);
             if (component.equals("containment_glass")) properties.noOcclusion().sound(SoundType.GLASS);
-            COMPONENTS.add(ModRegistry.ITEMS.registerSimpleBlockItem(
-                    ModRegistry.BLOCKS.registerSimpleBlock(component, properties)));
+            if (component.equals("field_winding") || component.equals("torch_insulator"))
+                properties.lightLevel(s -> s.getValue(AdvancedComponentBlock.DETAIL) == AdvancedComponentBlock.Detail.CORE ? 11 : 0);
+            var material = ModRegistry.BLOCKS.register(component, () -> new AdvancedComponentBlock(component, properties));
+            MATERIALS.add(material);
+            COMPONENTS.add(ModRegistry.ITEMS.registerSimpleBlockItem(material));
         }
         for (AdvancedMachine machine : values()) machine.init();
         bus.addListener(AdvancedMachine::registerPorts);
@@ -156,7 +215,15 @@ public enum AdvancedMachine {
 
     private Supplier<BlockEntityType<AdvancedBlockEntity>> registerEntity(String key, boolean master) {
         return ModRegistry.BLOCK_ENTITIES.register(key, () -> BlockEntityType.Builder.of(
-                (pos, state) -> new AdvancedBlockEntity(this, master, pos, state), block()).build(null));
+                (pos, state) -> new AdvancedBlockEntity(this, master, pos, state), entityBlocks(master)).build(null));
+    }
+
+    private Block[] entityBlocks(boolean master) {
+        if (master) return new Block[]{block()};
+        var blocks = new ArrayList<Block>();
+        blocks.add(block()); // Previous versions stored an assembled block at every coordinate.
+        MATERIALS.forEach(material -> blocks.add(material.get()));
+        return blocks.toArray(Block[]::new);
     }
 
     private static void registerPorts(RegisterCapabilitiesEvent event) {
@@ -164,19 +231,9 @@ public enum AdvancedMachine {
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, machine.blockEntityType(),
                     (controller, side) -> controller.legacyDrain());
             var parts = machine.proxyType();
-            event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, parts, (part, side) -> {
-                AdvancedState state = part.port(side, machine.layout.power);
-                return state == null ? null : state.energy;
-            });
-            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, parts, (part, side) -> {
-                boolean input = part.localPos().equals(machine.layout.input);
-                AdvancedState state = part.port(side, input ? machine.layout.input : machine.layout.output);
-                return state == null ? null : input ? state.input : state.output;
-            });
-            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, parts, (part, side) -> {
-                AdvancedState state = part.port(side, machine.layout.fluid);
-                return state == null ? null : state.fluid;
-            });
+            event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, parts, AdvancedPorts::energy);
+            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, parts, AdvancedPorts::items);
+            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, parts, AdvancedPorts::fluid);
         }
     }
 
