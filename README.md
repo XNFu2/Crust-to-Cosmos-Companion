@@ -1,6 +1,6 @@
 # Crust to Cosmos Companion
 
-**本项目主要由 AI 完成。** XNFu 负责设计方向、需求、评审和游玩反馈。项目自有代码和素材采用 [MIT 许可证](LICENSE)，第三方依赖遵循各自的许可。
+**本项目主要由 AI 完成。** [XNFu](https://github.com/XNFu2) 负责设计方向、需求、评审和反馈，[gao918929](https://github.com/gao918929) 提供 ChatGPT 6.3 Astra 使用额度支持。项目自有代码和素材采用 [MIT 许可证](LICENSE)，第三方依赖遵循各自的许可。
 
 这是 [Crust to Cosmos](https://github.com/XNFu2/Crust-to-Cosmos) 的配套模组，面向 Minecraft 1.21.1 和 NeoForge 21.1.268。它提供沉浸工程多方块、两座独立深空设备、工艺配方、勘探和整合支持。完整进度依赖整合包的配方与任务。
 
@@ -64,3 +64,8 @@ python -B tools/check_advanced.py --jar build/libs/crust_to_cosmos-0.6.6.jar
 ```
 
 这些检查覆盖深空设备的源码约束与正式资源，不能验证游戏中的画面、帧率或其他模组的保护规则。进行强制重编译时可加 `--rerun-tasks`，请保留 `build/moddev/` 中的 IDE 运行配置。
+
+## 贡献者
+
+- [XNFu](https://github.com/XNFu2) 负责项目设计、需求、评审和反馈。
+- [gao918929](https://github.com/gao918929) 提供 ChatGPT 6.3 Astra 使用额度支持。
