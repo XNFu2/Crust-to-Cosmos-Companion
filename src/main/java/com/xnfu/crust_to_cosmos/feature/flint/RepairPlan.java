@@ -2,7 +2,7 @@ package com.xnfu.crust_to_cosmos.feature.flint;
 
 import java.util.function.IntUnaryOperator;
 
-/** A positive slot value describes a tool's damage. Each occupied shard slot pays one shard. */
+/** A positive slot value describes a tool's damage. Each occupied shard slot pays one shard and restores 48. */
 record RepairPlan(int toolSlot, int damage) {
     static final int EMPTY = -1;
     static final int SHARD = -2;
@@ -24,6 +24,8 @@ record RepairPlan(int toolSlot, int damage) {
                 return null;
             }
         }
-        return tool < 0 || shards == 0 ? null : new RepairPlan(tool, Math.max(0, damage - shards * 24));
+        return tool < 0 || shards == 0
+                ? null
+                : new RepairPlan(tool, FlintDurability.repairAfter(damage, shards));
     }
 }

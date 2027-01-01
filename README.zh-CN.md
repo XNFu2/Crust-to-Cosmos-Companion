@@ -8,6 +8,12 @@
 
 ## 当前构建
 
+0.6.9 为燧石碎片添加获取提示 tooltip（不提及合成配方）：生存模式下每挖掉一块沙砾，有 25% 概率额外掉落 2 片燧石碎片。
+
+0.6.8 为 11 条自定义 `crust_to_cosmos:ig_associated_vein` 放置特征新增独立 JEI 类别「伴生矿脉」。客户端目录直接读取 KubeJS 数据包的 `configured_feature`、`placed_feature` 与 `neoforge/biome_modifier` JSON；每页显示维度、高度范围（绝对 Y 或高度图偏移）、稀有度、矿脉形态/规模/半高/密度、母岩方块，以及每种矿石在同母岩下的权重与占比，母岩与矿石槽位均支持 JEI 查询。本版本同时包含 0.6.7 源码中最终定稿的燧石工具与碎片重绘贴图。
+
+0.6.7 将五种燧石工具的耐久提高到与原版石制工具一致的 131 点。耐久降至 0 时工具不再损毁，会保留在物品栏中，但在修复前无法挖掘、攻击或执行工具动作；每片燧石碎片现在可修复 48 点耐久。五种工具贴图（剑、镐、斧、锹、锄）均按原版 Minecraft 工具模板逐像素重绘——沿用原版铁/石/钻石工具相同的轮廓、颈部衔接和木柄布局——并重着色为共享燧石色阶 `o/a/b/c/e`（统一近黑轮廓）及既有燧石工具木柄配色 `t/w/h/r`。燧石碎片贴图为不透明的 8×8 像素（49 像素）打制燧石块：最外圈统一使用同一种近黑 `o`，石体受光面 `b`、右下暗面 `a`；原版高光全部移除，仅在左上受光面加入一条四像素同色 `e` 斜向高光。
+
 0.6.6 重绘燧石碎片、剑、镐、斧、锹和锄的物品贴图。运行 `python -B tools/flint_art.py` 可核对六张贴图及模型引用，添加 `--write` 可重新生成贴图。
 
 0.6.5 在 Brandon's Core 3.2.1.309 读取多方块定义时，仅从本次输入副本中排除 immersiveengineering、immersivepetroleum 和 immersivetechnology 命名空间下含 pointsOfInterest 且无 keys 的对象。原始资源仍供 Immersive Convergence 读取。可选依赖精确锁定为 `[3.2.1.309]`。升级 Brandon's Core 时先复核上游是否已隔离两种格式，冲突已消失则移除该 Mixin、加载条件和版本锁，仍有冲突则重新核对方法签名和过滤范围后再锁定新版本。
@@ -51,7 +57,7 @@
 gradle build "-Pctc.instanceModsDir=/path/to/minecraft/mods"
 ```
 
-首次构建需要联网下载 Gradle 插件及 NeoForge 依赖。仓库不包含第三方 Wrapper，可用 `gradle wrapper --gradle-version 9.2.1 --distribution-type bin` 在本地生成。产物位于 `build/libs/crust_to_cosmos-0.6.6.jar`。构建不会改动游戏实例。安装时先退出游戏，备份旧文件，只保留一份启用的配套模组。
+首次构建需要联网下载 Gradle 插件及 NeoForge 依赖。仓库不包含第三方 Wrapper，可用 `gradle wrapper --gradle-version 9.2.1 --distribution-type bin` 在本地生成。产物位于 `build/libs/crust_to_cosmos-0.6.9.jar`。构建不会改动游戏实例。安装时先退出游戏，备份旧文件，只保留一份启用的配套模组。
 
 ## 验证
 
@@ -62,7 +68,7 @@ python -B tools/check_advanced.py
 python -B tools/test_check_advanced.py
 python -B tools/multiblocks/generate.py --check --refining-only --materials
 python -B tools/generate_machine_panels.py --check --advanced-only
-python -B tools/check_advanced.py --jar build/libs/crust_to_cosmos-0.6.6.jar
+python -B tools/check_advanced.py --jar build/libs/crust_to_cosmos-0.6.9.jar
 ```
 
 这些检查覆盖深空设备的源码约束与正式资源，不能验证游戏中的画面、帧率或其他模组的保护规则。进行强制重编译时可加 `--rerun-tasks`，请保留 `build/moddev/` 中的 IDE 运行配置。

@@ -19,7 +19,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLPaths;
 
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -55,6 +57,7 @@ public class CtcJeiPlugin implements IModPlugin {
             registration.addRecipeCategories(new OreProcessorJeiCategory(registration.getJeiHelpers().getGuiHelper()));
         }
         var gui = registration.getJeiHelpers().getGuiHelper();
+        registration.addRecipeCategories(new AssociatedVeinJeiCategory(gui));
         if (isIeExtEnabled()) registration.addRecipeCategories(new PrecisionAssemblyJeiCategory(gui));
         registration.addRecipeCategories(new AssemblyJeiCategory(gui));
         for (AdvancedMachine machine : AdvancedMachine.values())
@@ -112,6 +115,10 @@ public class CtcJeiPlugin implements IModPlugin {
             }
         }
         registration.addRecipes(AssemblyJeiCategory.TYPE, List.of(AdvancedMachine.values()));
+        List<AssociatedVeinInfo> veins = loadAssociatedVeins();
+        if (!veins.isEmpty()) {
+            registration.addRecipes(AssociatedVeinJeiCategory.RECIPE_TYPE, veins);
+        }
         if (Minecraft.getInstance().level == null) return;
         var manager = Minecraft.getInstance().level.getRecipeManager();
         if (isIeExtEnabled()) {
@@ -165,6 +172,16 @@ public class CtcJeiPlugin implements IModPlugin {
             lastRegisteredRoutes = List.copyOf(newRoutes);
         } catch (Throwable t) {
             CrustToCosmosCompanion.LOGGER.warn("[OreProcessor] JEI dynamic route refresh warning: {}", t.getMessage());
+        }
+    }
+
+    private static List<AssociatedVeinInfo> loadAssociatedVeins() {
+        try {
+            Path dataRoot = FMLPaths.GAMEDIR.get().resolve("kubejs").resolve("data");
+            return AssociatedVeinCatalog.load(dataRoot);
+        } catch (Throwable t) {
+            CrustToCosmosCompanion.LOGGER.warn("[AssociatedVein] Could not read vein definitions: {}", t.getMessage());
+            return List.of();
         }
     }
 }

@@ -14,93 +14,152 @@ INK = {key: tuple(bytes.fromhex(value)) + (255,)
            '181719', '302e30', '464648', '686a6d', '999b9c', 'c0c0ba',
            '42291c', '87512b', 'ba803f', 'ebbc71'), strict=True)}
 
-# Hand-drawn overlays. Dots leave the diagonal haft visible underneath.
+# Vanilla 1.21.1 minecraft:textures/item/flint.png, opaque bounding box 13x13
+# (x/y 2..14). Digits are its seven grey levels, darkest 0 to lightest 6.
+# Reference for the dark flint body and its knapped ridges. The approved shard
+# is an 8x8 opaque pixel-art chunk (49 opaque pixels, 4 shades only): every
+# outline pixel uses the same near-black o; the interior is just lit body b
+# and shadow a, with ALL highlights removed. B adds exactly ONE highlight:
+# a 4-pixel diagonal e stroke in the upper-left face at (8,5)..(5,8) in
+# texture coordinates (local rows 1..4, cols 4..1). No c/d transition colors.
+VANILLA_FLINT = (
+    '................',
+    '................',
+    '........111.....',
+    '.......13210....',
+    '......133340....',
+    '.....12344540...',
+    '....123446430...',
+    '...13334633120..',
+    '..132245332120..',
+    '..1222533211140.',
+    '..1223232111350.',
+    '..013222112350..',
+    '...0222223340...',
+    '....01123330....',
+    '.....000000.....',
+    '................',
+)
+
+# Complete 16x16 sprites. The five tools are the exact vanilla Minecraft tool
+# templates (sword, pickaxe, axe, shovel, hoe) recoloured pixel-for-pixel to
+# the shared flint ramp and existing flint-tool wood palette. No custom haft
+# is drawn here anymore: every outline, head, neck and handle pixel is explicit.
+# 'shard' remains the approved 8x8 clean base with a single diagonal highlight.
 HEADS = {
     'sword': [
-        '..............ao',
-        '............aado',
-        '...........aecao',
-        '..........adbao',
-        '.........acbbo',
-        '........aecao',
-        '..aa...adbao',
-        '..ado.acbbo',
-        '...abedcao',
-        '...oaobao',
-        '....trhao',
-        '.....toabo',
-        '.......oao',
-        '.aa.....oo',
-        '.abo',
-        '.oo',
+        '.............aaa',
+        '............aeeo',
+        '...........aeceo',
+        '..........aeceo.',
+        '.........aecco..',
+        '........aecco...',
+        '..aa...accco....',
+        '..aaa.accco.....',
+        '...abocbco......',
+        '...abbaco.......',
+        '....aaao........',
+        '...wwoaao.......',
+        '..wrt.ooao......',
+        'aawt....oo......',
+        'aao.............',
+        'ooo.............',
     ],
     'pickaxe': [
-        '', '',
-        '.......aaaaa',
-        '.....aedcdbatht',
-        '......oooaacro',
-        '..........thcao',
-        '...........tbdo',
-        '............oco',
-        '............odo',
-        '............oco',
-        '.............ao',
-        '.............o',
+        '................',
+        '................',
+        '......aaaaa.....',
+        '.....aecbbcaww..',
+        '......aooobbrt..',
+        '..........wcbo..',
+        '.........wwtbco.',
+        '........wht.obo.',
+        '.......wwt..obo.',
+        '......wht...oco.',
+        '.....wwt....oeo.',
+        '....wht......o..',
+        '...wwt..........',
+        '..wht...........',
+        '..tt............',
+        '................',
     ],
     'axe': [
-        '',
-        '.........aa',
-        '........aedo',
-        '.......aecbo',
-        '......adcbatht',
-        '.....adcbbarho',
-        '.....oabatwaao',
-        '......oo...obo',
-        '...........oo',
+        '................',
+        '.........aa.....',
+        '........aeea....',
+        '.......aebca....',
+        '......aebbbww...',
+        '......oecbbbt...',
+        '.......oowbbbo..',
+        '........wwtbbo..',
+        '.......wrt.oo...',
+        '......wwt.......',
+        '.....wwt........',
+        '....wht.........',
+        '...wwt..........',
+        '..wht...........',
+        '..tt............',
+        '................',
     ],
     'shovel': [
-        '', '',
-        '............aaa',
-        '..........aadeo',
-        '.........adcbao',
-        '........adcbbao',
-        '........ohrcao',
-        '.........twoo',
+        '................',
+        '................',
+        '...........aao..',
+        '..........aeebo.',
+        '.........aecbeo.',
+        '........aecbceo.',
+        '.........wbceo..',
+        '........wrteo...',
+        '.......wht.o....',
+        '......wwt.......',
+        '.....wht........',
+        '....wwt.........',
+        '..wwht..........',
+        '..wht...........',
+        '...tt...........',
+        '................',
     ],
     'hoe': [
-        '',
-        '.......aaa',
-        '......aeddba',
-        '......oocbbatht',
-        '........ooarho',
-        '..........tbao',
-        '...........oo',
+        '................',
+        '.......aaa......',
+        '......aecca.....',
+        '.......oobcatw..',
+        '.........obbro..',
+        '..........tcbo..',
+        '.........twoo...',
+        '........tho.....',
+        '.......two......',
+        '......tho.......',
+        '.....two........',
+        '....tho.........',
+        '...two..........',
+        '..tho...........',
+        '..oo............',
+        '................',
     ],
     'shard': [
-        '', '', '',
-        '.........aa',
-        '.......aado',
-        '......aedbo',
-        '.....adcbbao',
-        '....acbaao',
-        '...adcbbaao',
-        '...abbbaccbo',
-        '...oaaabcbao',
-        '....oobbaao',
-        '......oooo',
+        '................',
+        '................',
+        '................',
+        '................',
+        '.......ooo......',
+        '......obeo......',
+        '.....obebao.....',
+        '....obebbaao....',
+        '....oebbaaao....',
+        '....obbaaaao....',
+        '....oaaaaao.....',
+        '.....ooooo......',
+        '................',
+        '................',
+        '................',
+        '................',
     ],
 }
 
 
 def sprite(kind):
     image = Image.new('RGBA', (16, 16))
-    if kind != 'shard':
-        for x in range(2, 6 if kind == 'sword' else 12):
-            y = 16 - x
-            image.putpixel((x, y), INK['w' if x in (2, 5, 9) else 'h'])
-            image.putpixel((x, y - 1), INK['t'])
-            if x > 2:
-                image.putpixel((x, y + 1), INK['t'])
     for y, row in enumerate(HEADS[kind]):
         for x, key in enumerate(row):
             if key != '.':
@@ -139,6 +198,8 @@ def main():
     args = parser.parse_args()
     if args.preview and not args.before:
         parser.error('--preview requires --before')
+    if len(VANILLA_FLINT) != 16 or any(len(row) != 16 or set(row) - set('0123456.') for row in VANILLA_FLINT):
+        raise SystemExit('Invalid vanilla flint reference')
     images = {kind: sprite(kind) for kind in HEADS}
     for kind, image in images.items():
         name = 'flint_' + kind

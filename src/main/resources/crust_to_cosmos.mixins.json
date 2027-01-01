@@ -6,6 +6,7 @@
   "plugin": "com.xnfu.crust_to_cosmos.mixin.CtcMixinPlugin",
   "mixins": [
     "BrandonMultiBlockManagerMixin",
+    "ItemStackFlintDurabilityMixin",
     "NoiseChunkMixin",
     "XaeroMinimapConfigCommonMixin",
     "IePotionHelperMixin"

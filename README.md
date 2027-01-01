@@ -8,6 +8,12 @@ This is the companion mod for [Crust to Cosmos](https://github.com/XNFu2/Crust-t
 
 ## Current Build
 
+**0.6.9** adds an acquisition-hint tooltip to Flint Shards (without mentioning crafting recipes): in Survival, mining Gravel has a 25% chance to drop 2 extra Flint Shards.
+
+**0.6.8** adds a dedicated JEI category, **Associated Veins**, for the 11 custom `crust_to_cosmos:ig_associated_vein` placements. Its client-side catalog reads the KubeJS data pack's `configured_feature`, `placed_feature`, and `neoforge/biome_modifier` JSON directly. Each page lists the dimension, height band (absolute Y or heightmap offset), rarity chance, vein shape/size/height/density, host blocks, and every ore with its per-host weight and percentage; host and ore slots support JEI lookups. This build also ships the final redrawn flint tool and shard textures from the 0.6.7 source.
+
+**0.6.7** raises all five flint tools to 131 durability, the same as vanilla stone tools. A tool that reaches zero durability stays in the inventory instead of breaking, but cannot mine, attack, or perform tool actions until repaired; each flint shard now restores 48 durability. All five tool sprites (sword, pickaxe, axe, shovel, hoe) are redrawn on the exact vanilla Minecraft tool templates — the same pixel silhouettes, neck joins and handle layouts as the vanilla iron/stone/diamond tools — recoloured to the shared flint ramp `o/a/b/c/e` with one uniform near-black outline and the existing `t/w/h/r` flint-tool wood palette. The flint shard texture is an opaque 8×8-pixel knapped flint chunk (49 pixels) with a single uniform near-black outline `o`, a lit body `b` and a lower-right shadow `a`; all original highlights are removed and one four-pixel diagonal highlight `e` is added in the upper-left face.
+
 **0.6.6** redraws the item textures for flint shards, sword, pickaxe, axe, shovel, and hoe. Run `python -B tools/flint_art.py` to verify all six textures and model references, or add `--write` to regenerate them.
 
 **0.6.5** filters Brandon's Core `3.2.1.309` multiblock loading so that only objects in the `immersiveengineering`, `immersivepetroleum`, and `immersivetechnology` namespaces containing `pointsOfInterest` without `keys` are excluded from Brandon's Core's input copy. Original resources remain intact for Immersive Convergence. The optional dependency is strictly pinned to `[3.2.1.309]`. When upgrading Brandon's Core, check whether upstream has isolated the two formats: if resolved, remove the Mixin, loading condition, and version pin; otherwise re-verify method signatures and filtering scope before pinning the new version.
@@ -51,7 +57,7 @@ Place dependencies in `libs/` at the repository root, point `CTC_MODS_DIR` to an
 gradle build "-Pctc.instanceModsDir=/path/to/minecraft/mods"
 ```
 
-The first build requires network access to download Gradle plugins and NeoForge dependencies. The repository omits the third-party Gradle Wrapper; generate one locally with `gradle wrapper --gradle-version 9.2.1 --distribution-type bin`. Output is written to `build/libs/crust_to_cosmos-0.6.6.jar` without touching any game instance. Close the game, back up the old file, and keep only one enabled companion JAR installed.
+The first build requires network access to download Gradle plugins and NeoForge dependencies. The repository omits the third-party Gradle Wrapper; generate one locally with `gradle wrapper --gradle-version 9.2.1 --distribution-type bin`. Output is written to `build/libs/crust_to_cosmos-0.6.9.jar` without touching any game instance. Close the game, back up the old file, and keep only one enabled companion JAR installed.
 
 ## Verification
 
@@ -62,7 +68,7 @@ python -B tools/check_advanced.py
 python -B tools/test_check_advanced.py
 python -B tools/multiblocks/generate.py --check --refining-only --materials
 python -B tools/generate_machine_panels.py --check --advanced-only
-python -B tools/check_advanced.py --jar build/libs/crust_to_cosmos-0.6.6.jar
+python -B tools/check_advanced.py --jar build/libs/crust_to_cosmos-0.6.9.jar
 ```
 
 These checks cover deep-space machine source constraints and shipped assets, not in-game visuals, frame rate, or third-party protection mods. Use `--rerun-tasks` for a forced recompile and preserve the IDE run configurations under `build/moddev/`.
